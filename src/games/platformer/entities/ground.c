@@ -14,9 +14,12 @@ bool ground_create(BrRegistry *registry, const Assets *assets) {
   int tile_count = (GAME_WIDTH + tile_width - 1) / tile_width;
   assert(tile_count <= MAX_ENTITIES);
 
-  Renderable ground_ren = {.type = RENDERABLE_TEXTURE,
-                           .layer = RENDER_LAYER_TERRAIN,
-                           .texture.texture = texture};
+  Renderable ren = {.type = RENDERABLE_TEXTURE,
+                    .layer = RENDER_LAYER_TERRAIN,
+                    .texture.texture = texture};
+  Collider col = {.size = {texture->size.x, texture->size.y},
+                  .layer = LAYER_TERRAIN,
+                  .mask = LAYER_PLAYER};
 
   // Every tile created so far, so a failure can undo the whole row.
   BrEntity tiles[MAX_ENTITIES];
@@ -30,19 +33,21 @@ bool ground_create(BrRegistry *registry, const Assets *assets) {
     }
     tiles[created++] = tile;
 
-    Position tile_pos = {i * tile_width, GROUND_Y};
+    Position pos = {i * tile_width, GROUND_Y};
 
-    if (!br_component_add(registry, tile, COMPONENT_POSITION, &tile_pos)) {
+    if (!br_component_add(registry, tile, COMPONENT_POSITION, &pos)) {
       BR_LOG_ERROR("Failed to add position component");
       goto error;
     }
-    if (!br_component_add(registry, tile, COMPONENT_RENDERABLE,
-                          &ground_ren)) {
+    if (!br_component_add(registry, tile, COMPONENT_RENDERABLE, &ren)) {
       BR_LOG_ERROR("Failed to add renderable component");
       goto error;
     }
-    BR_LOG_TRACE("Created ground tile %u at (%.1f, %.1f)", tile, tile_pos.x,
-                 tile_pos.y);
+    if (!br_component_add(registry, tile, COMPONENT_COLLIDER, &col)) {
+      BR_LOG_ERROR("Failed to add collider component");
+      goto error;
+    }
+    BR_LOG_TRACE("Created ground tile %u at (%.1f, %.1f)", tile, pos.x, pos.y);
   }
 
   BR_LOG_DEBUG("Created %d ground tiles at y %d", tile_count, GROUND_Y);
