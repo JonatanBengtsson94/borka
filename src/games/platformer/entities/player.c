@@ -23,6 +23,9 @@ BrEntity player_create(BrRegistry *registry, const Assets *assets) {
   Velocity vel = {0, 0};
   InputControlled control = {};
   Body body = {};
+  Collider collider = {.size = {texture->size.x, texture->size.y},
+                       .layer = LAYER_PLAYER,
+                       .mask = LAYER_DEATHZONE | LAYER_TERRAIN};
 
   if (!br_component_add(registry, player, COMPONENT_POSITION, &pos)) {
     BR_LOG_ERROR("Failed to add position component");
@@ -43,6 +46,10 @@ BrEntity player_create(BrRegistry *registry, const Assets *assets) {
   }
   if (!br_component_add(registry, player, COMPONENT_BODY, &body)) {
     BR_LOG_ERROR("Failed to add body component");
+    goto error;
+  }
+  if (!br_component_add(registry, player, COMPONENT_COLLIDER, &collider)) {
+    BR_LOG_ERROR("Failed to add collider component");
     goto error;
   }
 
