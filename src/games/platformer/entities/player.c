@@ -11,19 +11,26 @@ BrEntity player_create(BrRegistry *registry, const Assets *assets) {
     return BR_INVALID_ENTITY;
   }
 
-  BrTexture *texture = assets->textures.player_texture;
-  assert(texture);
+  const BrTextureRegion *idle = assets->animations.player_idle;
+  assert(idle[0].texture);
 
   Position pos = {GAME_WIDTH / 2.0, GAME_HEIGHT / 2.0};
   Renderable ren = {
-      .type = RENDERABLE_TEXTURE,
+      .type = RENDERABLE_TEXTURE_REGION,
       .layer = RENDER_LAYER_WORLD,
-      .texture.texture = texture,
+      // The character stands at the bottom centre of its sprite sheet cell.
+      .offset = {-(PLAYER_FRAME_SIZE - PLAYER_WIDTH) / 2,
+                 -(PLAYER_FRAME_SIZE - PLAYER_HEIGHT)},
+      .region.region = idle[0],
   };
+  Animator animator = {.frames = idle,
+                       .number_of_frames = PLAYER_IDLE_FRAMES,
+                       .frame_time = PLAYER_IDLE_FRAME_TIME,
+                       .on_end = ANIMATION_END_LOOP};
   Velocity vel = {0, 0};
   InputControlled control = {};
   Body body = {};
-  Collider collider = {.size = {texture->size.x, texture->size.y},
+  Collider collider = {.size = {PLAYER_WIDTH, PLAYER_HEIGHT},
                        .layer = LAYER_PLAYER,
                        .mask = LAYER_DEATHZONE | LAYER_TERRAIN};
 
@@ -50,6 +57,10 @@ BrEntity player_create(BrRegistry *registry, const Assets *assets) {
   }
   if (!br_component_add(registry, player, COMPONENT_COLLIDER, &collider)) {
     BR_LOG_ERROR("Failed to add collider component");
+    goto error;
+  }
+  if (!br_component_add(registry, player, COMPONENT_ANIMATOR, &animator)) {
+    BR_LOG_ERROR("Failed to add animator component");
     goto error;
   }
 

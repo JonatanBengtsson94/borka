@@ -18,12 +18,19 @@ bool assets_load(Assets *assets) {
   BR_LOG_DEBUG("Loading assets");
 
   assets->textures.player_texture =
-      br_texture_create("assets/textures/placeholder_player.png");
+      br_texture_create("assets/textures/player.png");
   if (!assets->textures.player_texture) {
     BR_LOG_ERROR("Failed to load player texture");
     goto error;
   }
   BR_LOG_TRACE("Loaded player texture");
+
+  // The idle animation is the top row of the sprite sheet.
+  for (int i = 0; i < PLAYER_IDLE_FRAMES; i++)
+    assets->animations.player_idle[i] = (BrTextureRegion){
+        .texture = assets->textures.player_texture,
+        .position = {i * PLAYER_FRAME_SIZE, 0},
+        .size = {PLAYER_FRAME_SIZE, PLAYER_FRAME_SIZE}};
 
   assets->textures.ground_texture =
       br_texture_create("assets/textures/ground_placeholder.png");

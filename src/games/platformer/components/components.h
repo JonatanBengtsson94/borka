@@ -3,6 +3,7 @@
 
 #include "borka.h"
 
+#include "animator.h"
 #include "body.h"
 #include "collider.h"
 #include "input_controlled.h"
@@ -16,6 +17,7 @@ extern BrComponentTypeId COMPONENT_VELOCITY;
 extern BrComponentTypeId COMPONENT_INPUT_CONTROLLED;
 extern BrComponentTypeId COMPONENT_BODY;
 extern BrComponentTypeId COMPONENT_COLLIDER;
+extern BrComponentTypeId COMPONENT_ANIMATOR;
 
 bool components_register(BrRegistry *registry);
 

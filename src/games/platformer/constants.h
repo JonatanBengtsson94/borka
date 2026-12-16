@@ -13,6 +13,13 @@
 // Player stats
 #define BASE_SPEED 100
 #define JUMP_POWER 100
+#define PLAYER_WIDTH 16
+#define PLAYER_HEIGHT 32
+
+// Player animations
+#define PLAYER_FRAME_SIZE 48 // Width and height of a sprite sheet cell
+#define PLAYER_IDLE_FRAMES 6
+#define PLAYER_IDLE_FRAME_TIME 0.15f
 
 // Phyiscs
 #define GRAVITY 600
