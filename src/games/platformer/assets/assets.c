@@ -58,7 +58,7 @@ bool assets_load(Assets *assets) {
                                   .size = frame_size},
                   .number_of_frames = PLAYER_FALL_FRAMES,
                   .frame_time = PLAYER_FALL_FRAME_TIME,
-                  .on_end = ANIMATION_END_LOOP};
+                  .on_end = ANIMATION_END_HOLD};
   BR_LOG_TRACE("Set up player animations");
 
   assets->textures.ground_texture =
