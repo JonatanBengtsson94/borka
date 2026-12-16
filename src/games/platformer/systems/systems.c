@@ -18,7 +18,8 @@ bool systems_register(BrRegistry *registry) {
   BrComponentTypeId input_required[] = {COMPONENT_INPUT_CONTROLLED};
   BrComponentTypeId player_actions_required[] = {COMPONENT_INPUT_CONTROLLED,
                                                  COMPONENT_VELOCITY,
-                                                 COMPONENT_FACING};
+                                                 COMPONENT_FACING,
+                                                 COMPONENT_BODY};
   BrComponentTypeId gravity_required[] = {COMPONENT_BODY, COMPONENT_VELOCITY};
   BrComponentTypeId collision_detection_required[] = {COMPONENT_POSITION,
                                                       COMPONENT_COLLIDER};
@@ -35,7 +36,7 @@ bool systems_register(BrRegistry *registry) {
   SYSTEM_INPUT = br_system_register(registry, COMPONENT_INPUT_CONTROLLED,
                                     input_required, 1);
   SYSTEM_PLAYER_ACTIONS = br_system_register(
-      registry, COMPONENT_INPUT_CONTROLLED, player_actions_required, 3);
+      registry, COMPONENT_INPUT_CONTROLLED, player_actions_required, 4);
   SYSTEM_GRAVITY =
       br_system_register(registry, COMPONENT_BODY, gravity_required, 2);
   SYSTEM_COLLISION_DETECTION = br_system_register(

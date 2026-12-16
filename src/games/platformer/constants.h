@@ -20,7 +20,7 @@
 
 // Player stats
 #define BASE_SPEED 100
-#define JUMP_POWER 100
+#define JUMP_POWER 250 // Upward speed at takeoff, about 52 pixels high
 #define PLAYER_WIDTH 16
 #define PLAYER_HEIGHT 32
 

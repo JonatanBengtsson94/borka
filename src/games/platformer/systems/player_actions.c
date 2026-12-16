@@ -11,10 +11,12 @@ void system_player_actions(BrRegistry *registry) {
         br_query_get_component(query, COMPONENT_INPUT_CONTROLLED);
     Velocity *v = br_query_get_component(query, COMPONENT_VELOCITY);
     Facing *f = br_query_get_component(query, COMPONENT_FACING);
+    Body *b = br_query_get_component(query, COMPONENT_BODY);
 
     assert(ic);
     assert(v);
     assert(f);
+    assert(b);
 
     int horizontal = 0;
 
@@ -35,6 +37,11 @@ void system_player_actions(BrRegistry *registry) {
                    f->left);
     }
 
-    // TODO: Jumping
+    if (ic->jump_pressed && b->grounded) {
+      v->vy = -JUMP_POWER;
+      // One jump per press, so holding the key doesn't keep jumping.
+      ic->jump_pressed = false;
+      BR_LOG_TRACE("Entity %u jumped", query->current_entity);
+    }
   }
 }

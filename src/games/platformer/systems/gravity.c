@@ -13,6 +13,9 @@ void system_gravity(BrRegistry *registry, double delta_time) {
     assert(b);
     assert(v);
 
+    // Collision sets it again if the entity is still standing on something.
+    b->grounded = false;
+
     v->vy += GRAVITY * delta_time;
     if (v->vy > MAX_FALL_SPEED)
       v->vy = MAX_FALL_SPEED;
