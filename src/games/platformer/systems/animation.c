@@ -15,13 +15,11 @@ void system_animation(BrRegistry *registry, double delta_time) {
     assert(a->animations);
     assert(a->current < ANIMATION_COUNT);
 
-    // Fails if the entity doesn't have the animation it was told to play.
     const Animation *animation = &a->animations[a->current];
     assert(animation->first_frame.texture);
     assert(animation->number_of_frames > 0);
     assert(animation->frame_time > 0);
 
-    // A held animation stays on its last frame until restarted.
     if (a->finished)
       continue;
 

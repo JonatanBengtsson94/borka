@@ -29,7 +29,6 @@ void system_animation_select(BrRegistry *registry) {
     else if (v->vx != 0)
       next = ANIMATION_RUN;
 
-    // Only restart the animation when it changes.
     if (a->current == next)
       continue;
 

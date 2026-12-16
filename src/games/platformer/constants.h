@@ -14,13 +14,12 @@
 // Two tiles short of the screen width, which leaves a hole at the right end
 #define GROUND_TILES 14
 
-// Bottom row of the screen, below the ground
 #define DEATHZONE_Y (GAME_HEIGHT - TILE_SIZE)
 #define DEATHZONE_TILES (GAME_WIDTH / TILE_SIZE)
 
 // Player stats
 #define BASE_SPEED 100
-#define JUMP_POWER 250 // Upward speed at takeoff, about 52 pixels high
+#define JUMP_POWER 250
 #define PLAYER_WIDTH 16
 #define PLAYER_HEIGHT 32
 

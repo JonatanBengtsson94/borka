@@ -11,7 +11,6 @@ typedef struct {
   BrTexture *deathzone_texture;
 } Textures;
 
-// One array per kind of entity, indexed by AnimationId.
 typedef struct {
   Animation player[ANIMATION_COUNT];
 } Animations;

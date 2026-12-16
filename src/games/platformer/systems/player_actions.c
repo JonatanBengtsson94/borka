@@ -29,7 +29,6 @@ void system_player_actions(BrRegistry *registry) {
 
     v->vx = horizontal * BASE_SPEED;
 
-    // Standing still keeps the last direction.
     bool left = horizontal < 0;
     if (horizontal != 0 && f->left != left) {
       f->left = left;

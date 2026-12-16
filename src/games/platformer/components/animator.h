@@ -4,11 +4,10 @@
 #include "borka.h"
 #include <stdbool.h>
 
-// What an animation does after its last frame.
 typedef enum {
-  ANIMATION_END_LOOP,    // Start over from the first frame.
-  ANIMATION_END_HOLD,    // Stay on the last frame until restarted.
-  ANIMATION_END_DESTROY, // Destroy the entity, for one-off effects.
+  ANIMATION_END_LOOP,
+  ANIMATION_END_HOLD,
+  ANIMATION_END_DESTROY,
 } AnimationEnd;
 
 typedef enum {
@@ -34,7 +33,7 @@ typedef struct {
   AnimationId current;
   int current_frame;
   float elapsed_time;
-  bool finished; // Reached its last frame. Never set when looping.
+  bool finished; // Never set when looping.
 } Animator;
 
 #endif // ANIMATOR_H

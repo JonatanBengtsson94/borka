@@ -1,6 +1,7 @@
 - Always add sufficent debug and trace logs when developing new functionality.
 - Always add doxygen style comments when adding to the public facing api (prefixed borka_)
 - Do not use the ternary operator (`a ? b : c`), use if statements instead.
+- Do not write comments that repeat what the code or a name already says (`ANIMATION_JUMP, // On the way up`). Only comment what the code can't tell: why something is done, units, or a non-obvious constraint.
 - Use asserts, not if-checks, for preconditions in engine functions (e.g. a renderer that must not be NULL), public API included. If a doc comment disagrees with an assert, fix the doc.
   - Assert what only a bug can cause: NULL arguments, out-of-range ids, unregistered component types, destroying a dead entity, getting or removing a component the entity doesn't have.
   - Use an if-check and return a failure for what can happen in a correct program: allocation failure, missing or corrupt files, full pools and queues, OS/compositor errors.
