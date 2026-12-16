@@ -13,10 +13,8 @@ void system_gravity(BrRegistry *registry, double delta_time) {
     assert(b);
     assert(v);
 
-    if (!b->grounded) {
-      v->vy += GRAVITY * delta_time;
-      if (v->vy > MAX_FALL_SPEED)
-        v->vy = MAX_FALL_SPEED;
-    }
+    v->vy += GRAVITY * delta_time;
+    if (v->vy > MAX_FALL_SPEED)
+      v->vy = MAX_FALL_SPEED;
   }
 }
