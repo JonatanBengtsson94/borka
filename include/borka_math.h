@@ -8,7 +8,11 @@
  * @param b Second integer to compare.
  * @return The smaller of `a` and `b`.
  */
-static inline int br_int_min(int a, int b) { return a < b ? a : b; }
+static inline int br_int_min(int a, int b) {
+  if (a < b)
+    return a;
+  return b;
+}
 
 /**
  * @brief Returns the larger of two integers.
@@ -17,7 +21,11 @@ static inline int br_int_min(int a, int b) { return a < b ? a : b; }
  * @param b Second integer to compare.
  * @return The larger of `a` and `b`.
  */
-static inline int br_int_max(int a, int b) { return a > b ? a : b; }
+static inline int br_int_max(int a, int b) {
+  if (a > b)
+    return a;
+  return b;
+}
 
 /**
  * @brief Clamps a integer between a minumum and maximum.

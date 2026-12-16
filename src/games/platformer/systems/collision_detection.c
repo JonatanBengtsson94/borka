@@ -34,8 +34,13 @@ static void resolve_solid(BrRegistry *registry, CollidingEntity self,
   float down = other.pos->y + other.col->size.y - self.pos->y;
 
   // Negative pushes left/up, positive pushes right/down.
-  float push_x = left < right ? -left : right;
-  float push_y = up < down ? -up : down;
+  float push_x = right;
+  if (left < right)
+    push_x = -left;
+
+  float push_y = down;
+  if (up < down)
+    push_y = -up;
 
   if (fabsf(push_y) <= fabsf(push_x)) {
     self.pos->y += push_y;

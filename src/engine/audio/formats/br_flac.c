@@ -109,7 +109,10 @@ static uint8_t crc8(const uint8_t *data, size_t size) {
   for (size_t i = 0; i < size; i++) {
     crc ^= data[i];
     for (int bit = 0; bit < 8; bit++) {
-      crc = (crc & 0x80) ? (uint8_t)((crc << 1) ^ 0x07) : (uint8_t)(crc << 1);
+      bool high_bit = crc & 0x80;
+      crc = (uint8_t)(crc << 1);
+      if (high_bit)
+        crc ^= 0x07;
     }
   }
   return crc;
@@ -120,8 +123,10 @@ static uint16_t crc16(const uint8_t *data, size_t size) {
   for (size_t i = 0; i < size; i++) {
     crc ^= (uint16_t)data[i] << 8;
     for (int bit = 0; bit < 8; bit++) {
-      crc = (crc & 0x8000) ? (uint16_t)((crc << 1) ^ 0x8005)
-                           : (uint16_t)(crc << 1);
+      bool high_bit = crc & 0x8000;
+      crc = (uint16_t)(crc << 1);
+      if (high_bit)
+        crc ^= 0x8005;
     }
   }
   return crc;
@@ -395,9 +400,10 @@ static bool decode_residual(BitReader *bit_reader, uint32_t block_size,
 
       // Rice codes are zigzag folded, so the low bit carries the sign.
       uint32_t folded = (msbs << parameter) | lsbs;
-      samples[sample_index++] = (folded & 1)
-                                    ? -(int32_t)(folded >> 1) - 1
-                                    : (int32_t)(folded >> 1);
+      int32_t sample = (int32_t)(folded >> 1);
+      if (folded & 1)
+        sample = -sample - 1;
+      samples[sample_index++] = sample;
     }
   }
 

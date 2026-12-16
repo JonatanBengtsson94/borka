@@ -280,8 +280,8 @@ static void start_voice(BrSound *sound, float volume, bool looping) {
   free_voice->active = true;
 
   pthread_mutex_unlock(&audio_thread.mutex);
-  BR_LOG_TRACE("Playing %s of %u samples at volume %.2f",
-               looping ? "loop" : "sound", sound->size, (double)volume);
+  BR_LOG_TRACE("Playing sound of %u samples at volume %.2f, looping: %d",
+               sound->size, (double)volume, looping);
 }
 
 void br_sound_play(BrSound *sound) { start_voice(sound, 1.0f, false); }
