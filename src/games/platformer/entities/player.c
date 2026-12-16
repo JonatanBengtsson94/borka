@@ -11,8 +11,8 @@ BrEntity player_create(BrRegistry *registry, const Assets *assets) {
     return BR_INVALID_ENTITY;
   }
 
-  const BrTextureRegion *idle = assets->animations.player_idle;
-  assert(idle[0].texture);
+  const Animation *animations = assets->animations.player;
+  assert(animations[ANIMATION_IDLE].first_frame.texture);
 
   Position pos = {GAME_WIDTH / 2.0, GAME_HEIGHT / 2.0};
   Renderable ren = {
@@ -21,12 +21,9 @@ BrEntity player_create(BrRegistry *registry, const Assets *assets) {
       // The character stands at the bottom centre of its sprite sheet cell.
       .offset = {-(PLAYER_FRAME_SIZE - PLAYER_WIDTH) / 2,
                  -(PLAYER_FRAME_SIZE - PLAYER_HEIGHT)},
-      .region.region = idle[0],
+      .region.region = animations[ANIMATION_IDLE].first_frame,
   };
-  Animator animator = {.frames = idle,
-                       .number_of_frames = PLAYER_IDLE_FRAMES,
-                       .frame_time = PLAYER_IDLE_FRAME_TIME,
-                       .on_end = ANIMATION_END_LOOP};
+  Animator animator = {.animations = animations, .current = ANIMATION_IDLE};
   Velocity vel = {0, 0};
   InputControlled control = {};
   Body body = {};

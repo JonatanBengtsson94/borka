@@ -2,6 +2,7 @@
 #define ASSETS_H
 
 #include "borka.h"
+#include "components/animator.h"
 #include "constants.h"
 
 typedef struct {
@@ -9,9 +10,9 @@ typedef struct {
   BrTexture *ground_texture;
 } Textures;
 
-// Frames point into the textures above.
+// One array per kind of entity, indexed by AnimationId.
 typedef struct {
-  BrTextureRegion player_idle[PLAYER_IDLE_FRAMES];
+  Animation player[ANIMATION_COUNT];
 } Animations;
 
 typedef struct {

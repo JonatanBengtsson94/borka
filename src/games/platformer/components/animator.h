@@ -11,14 +11,27 @@ typedef enum {
   ANIMATION_END_DESTROY, // Destroy the entity, for one-off effects.
 } AnimationEnd;
 
+typedef enum {
+  ANIMATION_IDLE,
+  ANIMATION_RUN,
+  ANIMATION_COUNT,
+} AnimationId;
+
+typedef struct {
+  BrTextureRegion first_frame; // The rest follow to the right in the texture.
+  int number_of_frames;
+  float frame_time; // Seconds each frame is shown.
+  AnimationEnd on_end;
+} Animation;
+
 // Needs a Renderable of type RENDERABLE_TEXTURE_REGION on the same entity.
 typedef struct {
-  const BrTextureRegion *frames; // Borrowed, Assets owns them.
-  int number_of_frames;
+  // Borrowed from Assets, indexed by AnimationId. Animations the entity never
+  // plays can be left zeroed.
+  const Animation *animations;
+  AnimationId current;
   int current_frame;
-  float frame_time; // Seconds each frame is shown.
   float elapsed_time;
-  AnimationEnd on_end;
   bool finished; // Reached its last frame. Never set when looping.
 } Animator;
 

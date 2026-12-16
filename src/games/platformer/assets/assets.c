@@ -25,12 +25,23 @@ bool assets_load(Assets *assets) {
   }
   BR_LOG_TRACE("Loaded player texture");
 
-  // The idle animation is the top row of the sprite sheet.
-  for (int i = 0; i < PLAYER_IDLE_FRAMES; i++)
-    assets->animations.player_idle[i] = (BrTextureRegion){
-        .texture = assets->textures.player_texture,
-        .position = {i * PLAYER_FRAME_SIZE, 0},
-        .size = {PLAYER_FRAME_SIZE, PLAYER_FRAME_SIZE}};
+  // Each row of the sprite sheet is one animation.
+  BrVec2 frame_size = {PLAYER_FRAME_SIZE, PLAYER_FRAME_SIZE};
+  assets->animations.player[ANIMATION_IDLE] =
+      (Animation){.first_frame = {.texture = assets->textures.player_texture,
+                                  .position = {0, 0},
+                                  .size = frame_size},
+                  .number_of_frames = PLAYER_IDLE_FRAMES,
+                  .frame_time = PLAYER_IDLE_FRAME_TIME,
+                  .on_end = ANIMATION_END_LOOP};
+  assets->animations.player[ANIMATION_RUN] =
+      (Animation){.first_frame = {.texture = assets->textures.player_texture,
+                                  .position = {0, PLAYER_FRAME_SIZE},
+                                  .size = frame_size},
+                  .number_of_frames = PLAYER_RUN_FRAMES,
+                  .frame_time = PLAYER_RUN_FRAME_TIME,
+                  .on_end = ANIMATION_END_LOOP};
+  BR_LOG_TRACE("Set up player animations");
 
   assets->textures.ground_texture =
       br_texture_create("assets/textures/ground_placeholder.png");

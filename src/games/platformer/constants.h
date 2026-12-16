@@ -20,6 +20,8 @@
 #define PLAYER_FRAME_SIZE 48 // Width and height of a sprite sheet cell
 #define PLAYER_IDLE_FRAMES 6
 #define PLAYER_IDLE_FRAME_TIME 0.15f
+#define PLAYER_RUN_FRAMES 8
+#define PLAYER_RUN_FRAME_TIME 0.08f
 
 // Phyiscs
 #define GRAVITY 600

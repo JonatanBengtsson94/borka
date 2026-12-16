@@ -12,9 +12,14 @@ void system_animation(BrRegistry *registry, double delta_time) {
     assert(a);
     assert(r);
     assert(r->type == RENDERABLE_TEXTURE_REGION);
-    assert(a->frames);
-    assert(a->number_of_frames > 0);
-    assert(a->frame_time > 0);
+    assert(a->animations);
+    assert(a->current < ANIMATION_COUNT);
+
+    // Fails if the entity doesn't have the animation it was told to play.
+    const Animation *animation = &a->animations[a->current];
+    assert(animation->first_frame.texture);
+    assert(animation->number_of_frames > 0);
+    assert(animation->frame_time > 0);
 
     // A held animation stays on its last frame until restarted.
     if (a->finished)
@@ -23,28 +28,32 @@ void system_animation(BrRegistry *registry, double delta_time) {
     int previous_frame = a->current_frame;
     a->elapsed_time += (float)delta_time;
 
-    while (a->elapsed_time >= a->frame_time) {
-      a->elapsed_time -= a->frame_time;
+    while (a->elapsed_time >= animation->frame_time) {
+      a->elapsed_time -= animation->frame_time;
       a->current_frame++;
 
-      if (a->current_frame >= a->number_of_frames) {
-        if (a->on_end == ANIMATION_END_LOOP) {
+      if (a->current_frame >= animation->number_of_frames) {
+        if (animation->on_end == ANIMATION_END_LOOP) {
           a->current_frame = 0;
         } else {
-          a->current_frame = a->number_of_frames - 1;
+          a->current_frame = animation->number_of_frames - 1;
           a->finished = true;
           break;
         }
       }
     }
-    r->region.region = a->frames[a->current_frame];
+
+    BrTextureRegion frame = animation->first_frame;
+    frame.position.x += a->current_frame * frame.size.x;
+    assert(frame.position.x + frame.size.x <= frame.texture->size.x);
+    r->region.region = frame;
 
     if (a->current_frame != previous_frame)
       BR_LOG_TRACE("Entity %u moved to animation frame %d of %d",
                    query->current_entity, a->current_frame + 1,
-                   a->number_of_frames);
+                   animation->number_of_frames);
 
-    if (a->finished && a->on_end == ANIMATION_END_DESTROY) {
+    if (a->finished && animation->on_end == ANIMATION_END_DESTROY) {
       BR_LOG_TRACE("Destroying finished animation entity %u",
                    query->current_entity);
       br_entity_destroy(registry, query->current_entity);

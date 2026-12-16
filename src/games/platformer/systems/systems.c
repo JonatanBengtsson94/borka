@@ -24,8 +24,9 @@ bool systems_register(BrRegistry *registry) {
                                                       COMPONENT_COLLIDER};
   BrComponentTypeId animation_required[] = {COMPONENT_ANIMATOR,
                                             COMPONENT_RENDERABLE};
-  BrComponentTypeId animation_select_required[] = {COMPONENT_FACING,
-                                                   COMPONENT_RENDERABLE};
+  BrComponentTypeId animation_select_required[] = {
+      COMPONENT_FACING, COMPONENT_VELOCITY, COMPONENT_ANIMATOR,
+      COMPONENT_RENDERABLE};
 
   SYSTEM_RENDER =
       br_system_register(registry, COMPONENT_RENDERABLE, render_required, 2);
@@ -42,7 +43,7 @@ bool systems_register(BrRegistry *registry) {
   SYSTEM_ANIMATION =
       br_system_register(registry, COMPONENT_ANIMATOR, animation_required, 2);
   SYSTEM_ANIMATION_SELECT = br_system_register(
-      registry, COMPONENT_FACING, animation_select_required, 2);
+      registry, COMPONENT_FACING, animation_select_required, 4);
 
   BrSystemId ids[] = {SYSTEM_RENDER,  SYSTEM_MOVEMENT,
                       SYSTEM_INPUT,   SYSTEM_PLAYER_ACTIONS,
