@@ -2,12 +2,10 @@
 
 #include "log/br_logger.h"
 #include <stdarg.h>
-#include <sys/stat.h>
 
 #define WIN32_LEAN_AND_MEAN
 #include <direct.h>
 #include <windows.h>
-#define mkdir_p(path) _mkdir(path)
 
 typedef struct {
   LogMessage message[MESSAGE_QUEUE_SIZE];
@@ -30,44 +28,13 @@ static MessageQueue msg_queue;
 
 // --- FILE HANDLING ---
 
-static void log_dir_get(char *buffer, size_t size, const char *game_name) {
-  const char *appdata = getenv("APPDATA");
-  if (appdata) {
-    snprintf(buffer, size, "%s/%s/logs", appdata, game_name);
-  } else {
-    snprintf(buffer, size, ".logs");
-  }
-}
-
-static int dir_create_recursive(const char *path) {
-  char tmp[MAX_LOG_FILE_PATH_SIZE];
-  char *p = NULL;
-  size_t len;
-
-  snprintf(tmp, sizeof(tmp), "%s", path);
-  len = strlen(tmp);
-
-  if (len > 0 && (tmp[len - 1] == '/' || tmp[len - 1] == '\\')) {
-    tmp[len - 1] = '\0';
-  }
-
-  for (p = tmp + 1; *p; p++) {
-    if (*p == '/' || *p == '\\') {
-      *p = '\0';
-      mkdir_p(tmp);
-      *p = '/';
-    }
-  }
-
-  return mkdir_p(tmp);
-}
-
+// Shifts the existing log files one step and opens a fresh one. Runs at startup,
+// so every session gets its own file, and when a session outgrows MAX_LOG_SIZE.
 static void logger_rotate(void) {
-  if (!log_file)
-    return;
-
-  fclose(log_file);
-  log_file = NULL;
+  if (log_file) {
+    fclose(log_file);
+    log_file = NULL;
+  }
 
   char old_path[MAX_LOG_FILE_PATH_SIZE];
   int ret = snprintf(old_path, sizeof(old_path), "%s.%d", current_log_path,
@@ -110,10 +77,24 @@ static void logger_rotate(void) {
 
   log_file = fopen(current_log_path, "w");
   if (!log_file) {
-    fprintf(stderr, "Failed to reopen log file after rotation: %s\n",
-            current_log_path);
+    fprintf(stderr, "Failed to open log file: %s\n", current_log_path);
   }
   bytes_written = 0;
+}
+
+// Log lines only carry the time, so the date goes at the top of the session.
+static void session_header_write(void) {
+  if (!log_file)
+    return;
+
+  time_t now = time(NULL);
+  char date_buf[20];
+  strftime(date_buf, sizeof(date_buf), "%Y-%m-%d %H:%M:%S", localtime(&now));
+
+  int len = fprintf(log_file, "Session started %s\n", date_buf);
+  if (len > 0)
+    bytes_written += len;
+  fflush(log_file);
 }
 
 // --- QUEUE OPERATIONS ---
@@ -210,35 +191,19 @@ static DWORD WINAPI logger_thread_func(LPVOID arg) {
 // --- PUBLIC API ---
 
 bool br_logger_init(const char *game_name) {
-  char log_dir[MAX_LOG_FILE_PATH_SIZE];
-  log_dir_get(log_dir, sizeof(log_dir), game_name);
-  dir_create_recursive(log_dir);
+  // Fails harmlessly if the directory already exists.
+  _mkdir(LOG_DIR);
 
-  int ret = snprintf(current_log_path, sizeof(current_log_path), "%s%c%s.log",
-                     log_dir, '/', game_name);
+  int ret = snprintf(current_log_path, sizeof(current_log_path), "%s/%s.log",
+                     LOG_DIR, game_name);
   if (ret < 0 || (size_t)ret >= sizeof(current_log_path)) {
     fprintf(stderr, "Failed to format log path correctly\n");
     return false;
   }
 
-  struct _stat st;
-  if (_stat(current_log_path, &st) == 0) {
-    bytes_written = st.st_size;
-
-    if (bytes_written > MAX_LOG_SIZE) {
-      log_file = fopen(current_log_path, "a");
-      logger_rotate();
-    } else {
-      log_file = fopen(current_log_path, "a");
-    }
-  } else {
-    log_file = fopen(current_log_path, "w");
-    bytes_written = 0;
-  }
-
-  if (!log_file) {
-    fprintf(stderr, "Failed to open log file: %s\n", current_log_path);
-  }
+  // Without a log file the logger still prints to stdout.
+  logger_rotate();
+  session_header_write();
 
   queue_init(&msg_queue);
 
