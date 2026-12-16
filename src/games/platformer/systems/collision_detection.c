@@ -66,7 +66,8 @@ static void handle_collision(BrRegistry *registry, CollidingEntity self,
     resolve_solid(registry, self, other);
     break;
   case LAYER_DEATHZONE:
-    // TOOD: Kill player
+    BR_LOG_TRACE("%u is in deathzone %u", self.entity, other.entity);
+    // TODO: Kill player
     break;
   }
 }

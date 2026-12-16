@@ -8,6 +8,7 @@
 typedef struct {
   BrTexture *player_texture;
   BrTexture *ground_texture;
+  BrTexture *deathzone_texture;
 } Textures;
 
 // One array per kind of entity, indexed by AnimationId.

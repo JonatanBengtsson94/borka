@@ -11,6 +11,10 @@ void assets_destroy(Assets *assets) {
     br_texture_destroy(assets->textures.ground_texture);
     assets->textures.ground_texture = NULL;
   }
+  if (assets->textures.deathzone_texture) {
+    br_texture_destroy(assets->textures.deathzone_texture);
+    assets->textures.deathzone_texture = NULL;
+  }
 }
 
 bool assets_load(Assets *assets) {
@@ -50,6 +54,14 @@ bool assets_load(Assets *assets) {
     goto error;
   }
   BR_LOG_TRACE("Loaded ground texture");
+
+  assets->textures.deathzone_texture =
+      br_texture_create("assets/textures/deathzone_placeholder.png");
+  if (!assets->textures.deathzone_texture) {
+    BR_LOG_ERROR("Failed to load deathzone texture");
+    goto error;
+  }
+  BR_LOG_TRACE("Loaded deathzone texture");
 
   return true;
 

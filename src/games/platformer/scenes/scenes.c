@@ -23,6 +23,11 @@ bool scene_load(Game *game, SceneId scene) {
       BR_LOG_ERROR("Failed to create ground");
       goto error;
     }
+
+    if (!deathzone_create(game->app->registry, &game->assets)) {
+      BR_LOG_ERROR("Failed to create deathzone");
+      goto error;
+    }
     break;
   }
 

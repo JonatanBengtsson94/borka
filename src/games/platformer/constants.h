@@ -7,8 +7,16 @@
 #define GAME_WIDTH 256
 #define GAME_HEIGHT 240
 
+#define TILE_SIZE 16
+
 // Top edge of the ground row
 #define GROUND_Y 200
+// Two tiles short of the screen width, which leaves a hole at the right end
+#define GROUND_TILES 14
+
+// Bottom row of the screen, below the ground
+#define DEATHZONE_Y (GAME_HEIGHT - TILE_SIZE)
+#define DEATHZONE_TILES (GAME_WIDTH / TILE_SIZE)
 
 // Player stats
 #define BASE_SPEED 100
