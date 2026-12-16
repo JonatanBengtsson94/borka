@@ -61,6 +61,7 @@ void game_update(Game *game, double delta_time) {
   system_gravity(game->app->registry, delta_time);
   system_movement(game->app->registry, delta_time);
   system_collision_detection(game->app->registry);
+  system_animation_select(game->app->registry);
   system_animation(game->app->registry, delta_time);
   system_render(game->app->registry, game->app->renderer);
 }

@@ -30,6 +30,7 @@ BrEntity player_create(BrRegistry *registry, const Assets *assets) {
   Velocity vel = {0, 0};
   InputControlled control = {};
   Body body = {};
+  Facing facing = {.left = false};
   Collider collider = {.size = {PLAYER_WIDTH, PLAYER_HEIGHT},
                        .layer = LAYER_PLAYER,
                        .mask = LAYER_DEATHZONE | LAYER_TERRAIN};
@@ -61,6 +62,10 @@ BrEntity player_create(BrRegistry *registry, const Assets *assets) {
   }
   if (!br_component_add(registry, player, COMPONENT_ANIMATOR, &animator)) {
     BR_LOG_ERROR("Failed to add animator component");
+    goto error;
+  }
+  if (!br_component_add(registry, player, COMPONENT_FACING, &facing)) {
+    BR_LOG_ERROR("Failed to add facing component");
     goto error;
   }
 

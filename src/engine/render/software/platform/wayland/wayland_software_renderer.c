@@ -175,25 +175,31 @@ void br_renderer_draw_rectangle_outlined(struct BrRenderer *renderer,
 }
 
 void br_renderer_draw_texture(struct BrRenderer *renderer, int layer,
-                              BrVec2 position, const BrTexture *texture) {
+                              BrVec2 position, const BrTexture *texture,
+                              bool flip_x) {
   assert(renderer);
   assert(texture);
 
   BrDrawCommand *command =
       br_render_queue_push(renderer->queue, layer, BR_DRAW_TEXTURE, position);
-  if (command)
+  if (command) {
     command->texture = texture;
+    command->flip_x = flip_x;
+  }
 }
 
 void br_renderer_draw_texture_region(struct BrRenderer *renderer, int layer,
-                                     BrVec2 position, BrTextureRegion region) {
+                                     BrVec2 position, BrTextureRegion region,
+                                     bool flip_x) {
   assert(renderer);
   assert(region.texture);
 
   BrDrawCommand *command = br_render_queue_push(
       renderer->queue, layer, BR_DRAW_TEXTURE_REGION, position);
-  if (command)
+  if (command) {
     command->region = region;
+    command->flip_x = flip_x;
+  }
 }
 
 void br_renderer_draw_text(struct BrRenderer *renderer, int layer,
@@ -227,13 +233,13 @@ static void execute(struct BrRenderer *renderer, const BrDrawCommand *c,
   case BR_DRAW_TEXTURE:
     if (on_screen(renderer, pos.x + c->texture->size.x, pos.x,
                   pos.y + c->texture->size.y, pos.y))
-      software_draw_texture(pixels, dims, pos, c->texture);
+      software_draw_texture(pixels, dims, pos, c->texture, c->flip_x);
     break;
 
   case BR_DRAW_TEXTURE_REGION:
     if (on_screen(renderer, pos.x + c->region.size.x, pos.x,
                   pos.y + c->region.size.y, pos.y))
-      software_draw_texture_region(pixels, dims, pos, c->region);
+      software_draw_texture_region(pixels, dims, pos, c->region, c->flip_x);
     break;
   }
 }

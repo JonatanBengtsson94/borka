@@ -4,6 +4,7 @@
 #include "borka_font.h"
 #include "borka_math.h"
 #include "borka_texture.h"
+#include <stdbool.h>
 
 /**
  * @brief Opaque renderer handle.
@@ -92,11 +93,13 @@ void br_renderer_draw_rectangle_outlined(BrRenderer *renderer, int layer,
  * @param position Position of upper-left corner of the texture.
  * @param texture Texture to draw. Must not be NULL, and must stay alive until
  * br_renderer_present() is called.
+ * @param flip_x Whether to draw it mirrored left to right. The position is
+ * still the upper-left corner.
  *
  * @note Nothing is drawn until br_renderer_present() is called.
  */
 void br_renderer_draw_texture(BrRenderer *renderer, int layer, BrVec2 position,
-                              const BrTexture *texture);
+                              const BrTexture *texture, bool flip_x);
 
 /**
  * @brief Draws a region of a texture at the specified position.
@@ -106,11 +109,14 @@ void br_renderer_draw_texture(BrRenderer *renderer, int layer, BrVec2 position,
  * @param position Position of upper-left corner of the region.
  * @param region Texture region to draw. Its texture must not be NULL, and
  * must stay alive until br_renderer_present() is called.
+ * @param flip_x Whether to draw it mirrored left to right. The position is
+ * still the upper-left corner.
  *
  * @note Nothing is drawn until br_renderer_present() is called.
  */
 void br_renderer_draw_texture_region(BrRenderer *renderer, int layer,
-                                     BrVec2 position, BrTextureRegion region);
+                                     BrVec2 position, BrTextureRegion region,
+                                     bool flip_x);
 
 /**
  * @brief Draws a single line of text at the specified position.

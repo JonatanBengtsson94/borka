@@ -25,6 +25,7 @@ typedef struct {
   uint32_t sequence; // Submission order, breaks ties within a layer.
   BrDrawType type;
   BrVec2 position;
+  bool flip_x; // Only used by the texture draws.
   union {
     struct {
       BrVec2 size;

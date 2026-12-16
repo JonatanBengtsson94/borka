@@ -6,6 +6,7 @@
 #include "animator.h"
 #include "body.h"
 #include "collider.h"
+#include "facing.h"
 #include "input_controlled.h"
 #include "position.h"
 #include "renderable.h"
@@ -18,6 +19,7 @@ extern BrComponentTypeId COMPONENT_INPUT_CONTROLLED;
 extern BrComponentTypeId COMPONENT_BODY;
 extern BrComponentTypeId COMPONENT_COLLIDER;
 extern BrComponentTypeId COMPONENT_ANIMATOR;
+extern BrComponentTypeId COMPONENT_FACING;
 
 bool components_register(BrRegistry *registry);
 

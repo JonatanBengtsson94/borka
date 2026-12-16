@@ -19,12 +19,13 @@ void system_render(BrRegistry *registry, BrRenderer *renderer) {
 
     switch (r->type) {
     case RENDERABLE_TEXTURE:
-      br_renderer_draw_texture(renderer, r->layer, int_pos, r->texture.texture);
+      br_renderer_draw_texture(renderer, r->layer, int_pos, r->texture.texture,
+                               r->flip_x);
       break;
 
     case RENDERABLE_TEXTURE_REGION:
       br_renderer_draw_texture_region(renderer, r->layer, int_pos,
-                                      r->region.region);
+                                      r->region.region, r->flip_x);
       break;
 
     case RENDERABLE_TEXT:

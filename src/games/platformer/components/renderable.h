@@ -18,6 +18,7 @@ typedef struct {
   RenderType type;
   RenderLayer layer;
   BrVec2 offset; // Drawn this far from the entity's position.
+  bool flip_x;   // Mirror textures and regions left to right.
   union {
     struct {
       BrTexture *texture;

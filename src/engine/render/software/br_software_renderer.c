@@ -6,7 +6,7 @@
 
 static void blit(int *pixels, BrVec2 canvas_dim, BrVec2 dst_pos,
                  const BrTexture *src, BrVec2 src_rect_pos,
-                 BrVec2 src_rect_size) {
+                 BrVec2 src_rect_size, bool flip_x) {
   int tex_stride = src->size.x;
 
   int startX = br_int_clamp(-dst_pos.x, 0, src_rect_size.x);
@@ -20,7 +20,10 @@ static void blit(int *pixels, BrVec2 canvas_dim, BrVec2 dst_pos,
     int src_offset = (src_rect_pos.y + y) * tex_stride + src_rect_pos.x;
 
     for (int x = startX; x < endX; ++x) {
-      int color = src->pixels[src_offset + x];
+      int src_x = x;
+      if (flip_x)
+        src_x = src_rect_size.x - 1 - x;
+      int color = src->pixels[src_offset + src_x];
       if (((color >> 24) & 0xFF) == 0)
         continue;
 
@@ -75,16 +78,19 @@ void software_draw_rectangle_outlined(int *pixels, BrVec2 canvas_dimensions,
 }
 
 void software_draw_texture(int *pixels, BrVec2 canvas_dimensions,
-                           BrVec2 position, const BrTexture *texture) {
+                           BrVec2 position, const BrTexture *texture,
+                           bool flip_x) {
   assert(pixels && texture && texture->pixels);
 
   BrVec2 src_pos = {0, 0};
-  blit(pixels, canvas_dimensions, position, texture, src_pos, texture->size);
+  blit(pixels, canvas_dimensions, position, texture, src_pos, texture->size,
+       flip_x);
 }
 
 void software_draw_texture_region(int *pixels, BrVec2 canvas_dimensions,
-                                  BrVec2 position, BrTextureRegion region) {
+                                  BrVec2 position, BrTextureRegion region,
+                                  bool flip_x) {
   assert(pixels && region.texture && region.texture->pixels);
   blit(pixels, canvas_dimensions, position, region.texture, region.position,
-       region.size);
+       region.size, flip_x);
 }

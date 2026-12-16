@@ -31,6 +31,7 @@ BrDrawCommand *br_render_queue_push(BrRenderQueue *queue, int layer,
   command->sequence = queue->count;
   command->type = type;
   command->position = position;
+  command->flip_x = false;
   queue->count++;
   return command;
 }

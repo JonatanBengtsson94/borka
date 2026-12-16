@@ -16,7 +16,7 @@ void system_render(BrRegistry *registry, BrRenderer *renderer,
   br_renderer_clear(renderer, 0xFF000000);
   if (scene->background)
     br_renderer_draw_texture(renderer, RENDER_LAYER_BACKGROUND, (BrVec2){0, 0},
-                             scene->background);
+                             scene->background, false);
 
   BrQuery *query = br_query_begin(registry, SYSTEM_RENDER);
   while (br_query_next(query)) {
@@ -30,12 +30,13 @@ void system_render(BrRegistry *registry, BrRenderer *renderer,
 
     switch (r->type) {
     case RENDERABLE_TEXTURE:
-      br_renderer_draw_texture(renderer, r->layer, int_pos, r->texture.texture);
+      br_renderer_draw_texture(renderer, r->layer, int_pos, r->texture.texture,
+                               false);
       break;
 
     case RENDERABLE_TEXTURE_REGION:
       br_renderer_draw_texture_region(renderer, r->layer, int_pos,
-                                      r->region.region);
+                                      r->region.region, false);
       break;
 
     case RENDERABLE_RECTANGLE:
