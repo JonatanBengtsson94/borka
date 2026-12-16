@@ -45,6 +45,20 @@ bool assets_load(Assets *assets) {
                   .number_of_frames = PLAYER_RUN_FRAMES,
                   .frame_time = PLAYER_RUN_FRAME_TIME,
                   .on_end = ANIMATION_END_LOOP};
+  assets->animations.player[ANIMATION_JUMP] =
+      (Animation){.first_frame = {.texture = assets->textures.player_texture,
+                                  .position = {0, 3 * PLAYER_FRAME_SIZE},
+                                  .size = frame_size},
+                  .number_of_frames = PLAYER_JUMP_FRAMES,
+                  .frame_time = PLAYER_JUMP_FRAME_TIME,
+                  .on_end = ANIMATION_END_HOLD};
+  assets->animations.player[ANIMATION_FALL] =
+      (Animation){.first_frame = {.texture = assets->textures.player_texture,
+                                  .position = {0, 4 * PLAYER_FRAME_SIZE},
+                                  .size = frame_size},
+                  .number_of_frames = PLAYER_FALL_FRAMES,
+                  .frame_time = PLAYER_FALL_FRAME_TIME,
+                  .on_end = ANIMATION_END_LOOP};
   BR_LOG_TRACE("Set up player animations");
 
   assets->textures.ground_texture =

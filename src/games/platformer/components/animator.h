@@ -14,6 +14,8 @@ typedef enum {
 typedef enum {
   ANIMATION_IDLE,
   ANIMATION_RUN,
+  ANIMATION_JUMP,
+  ANIMATION_FALL,
   ANIMATION_COUNT,
 } AnimationId;
 
