@@ -10,6 +10,7 @@
 #include "input_controlled.h"
 #include "position.h"
 #include "renderable.h"
+#include "tilemap.h"
 #include "velocity.h"
 
 extern BrComponentTypeId COMPONENT_POSITION;
@@ -20,6 +21,7 @@ extern BrComponentTypeId COMPONENT_BODY;
 extern BrComponentTypeId COMPONENT_COLLIDER;
 extern BrComponentTypeId COMPONENT_ANIMATOR;
 extern BrComponentTypeId COMPONENT_FACING;
+extern BrComponentTypeId COMPONENT_TILEMAP;
 
 bool components_register(BrRegistry *registry);
 

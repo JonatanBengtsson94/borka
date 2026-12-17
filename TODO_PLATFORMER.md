@@ -6,5 +6,5 @@
 - [x] Gravity - Make player fall
 - [x] Collision - Detect collision between player and ground.
 - [x] Collision - Make player stand on ground.
-- [ ] Tilemap
-- [ ] Jumping
+- [x] Tilemap
+- [x] Jumping

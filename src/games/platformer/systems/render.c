@@ -1,5 +1,21 @@
 #include "components/components.h"
+#include "constants.h"
 #include "systems.h"
+
+static void draw_tile_grid(const TileGrid *grid, BrVec2 origin,
+                           BrRenderer *renderer) {
+  for (int y = 0; y < grid->size.y; y++) {
+    for (int x = 0; x < grid->size.x; x++) {
+      const TileType *type = tile_grid_get_type(grid, x, y);
+      if (!type->texture)
+        continue;
+
+      BrVec2 position = {origin.x + x * TILE_SIZE, origin.y + y * TILE_SIZE};
+      br_renderer_draw_texture(renderer, RENDER_LAYER_TERRAIN, position,
+                               type->texture, false);
+    }
+  }
+}
 
 void system_render(BrRegistry *registry, BrRenderer *renderer) {
   assert(registry);
@@ -7,7 +23,19 @@ void system_render(BrRegistry *registry, BrRenderer *renderer) {
 
   br_renderer_clear(renderer, 0xFF000000);
 
-  BrQuery *query = br_query_begin(registry, SYSTEM_RENDER);
+  BrQuery *query = br_query_begin(registry, SYSTEM_RENDER_TILEMAP);
+  while (br_query_next(query)) {
+    Tilemap *t = br_query_get_component(query, COMPONENT_TILEMAP);
+    Position *p = br_query_get_component(query, COMPONENT_POSITION);
+
+    assert(t);
+    assert(t->grid);
+    assert(p);
+
+    draw_tile_grid(t->grid, (BrVec2){(int)p->x, (int)p->y}, renderer);
+  }
+
+  query = br_query_begin(registry, SYSTEM_RENDER);
   while (br_query_next(query)) {
     Renderable *r =
         (Renderable *)br_query_get_component(query, COMPONENT_RENDERABLE);

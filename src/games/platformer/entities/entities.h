@@ -4,13 +4,10 @@
 #include "assets/assets.h"
 #include "borka.h"
 #include "components/components.h"
+#include "tile_grid.h"
 
 BrEntity player_create(BrRegistry *registry, const Assets *assets);
-bool ground_create(BrRegistry *registry, const Assets *assets);
-bool deathzone_create(BrRegistry *registry, const Assets *assets);
-// Creates a row of tiles that collide with the player, from the left edge of
-// the screen with its top at y. Creates none of them on failure.
-bool tile_row_create(BrRegistry *registry, BrTexture *texture, Layer layer,
-                     int y, int count);
+// The grid must be loaded, and must outlive the entity.
+BrEntity tilemap_create(BrRegistry *registry, const TileGrid *grid);
 
 #endif // ENTITIES_H

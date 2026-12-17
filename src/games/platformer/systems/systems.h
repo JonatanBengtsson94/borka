@@ -14,11 +14,13 @@ void system_animation_select(BrRegistry *registry);
 void system_animation(BrRegistry *registry, double delta_time);
 
 extern BrSystemId SYSTEM_RENDER;
+extern BrSystemId SYSTEM_RENDER_TILEMAP;
 extern BrSystemId SYSTEM_PLAYER_ACTIONS;
 extern BrSystemId SYSTEM_INPUT;
 extern BrSystemId SYSTEM_MOVEMENT;
 extern BrSystemId SYSTEM_GRAVITY;
 extern BrSystemId SYSTEM_COLLISION_DETECTION;
+extern BrSystemId SYSTEM_COLLISION_TILEMAP;
 extern BrSystemId SYSTEM_ANIMATION;
 extern BrSystemId SYSTEM_ANIMATION_SELECT;
 

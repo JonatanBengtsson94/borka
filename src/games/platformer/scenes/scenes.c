@@ -1,6 +1,25 @@
 #include "scenes.h"
 #include "entities/entities.h"
 
+// See tile_grid_load for what each character is.
+static const char *const SANDBOX_ROWS[] = {
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "##############..",
+    "................",
+    "xxxxxxxxxxxxxxxx",
+};
+
 bool scene_load(Game *game, SceneId scene) {
   assert(game);
   assert(game->app);
@@ -19,13 +38,16 @@ bool scene_load(Game *game, SceneId scene) {
       goto error;
     }
 
-    if (!ground_create(game->app->registry, &game->assets)) {
-      BR_LOG_ERROR("Failed to create ground");
+    if (!tile_grid_load(&game->tile_grid, SANDBOX_ROWS,
+                        sizeof(SANDBOX_ROWS) / sizeof(SANDBOX_ROWS[0]),
+                        &game->assets)) {
+      BR_LOG_ERROR("Failed to load sandbox tile grid");
       goto error;
     }
 
-    if (!deathzone_create(game->app->registry, &game->assets)) {
-      BR_LOG_ERROR("Failed to create deathzone");
+    if (tilemap_create(game->app->registry, &game->tile_grid) ==
+        BR_INVALID_ENTITY) {
+      BR_LOG_ERROR("Failed to create tilemap");
       goto error;
     }
     break;

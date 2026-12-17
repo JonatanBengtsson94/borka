@@ -6,6 +6,7 @@
 void game_shutdown(Game *game) {
   assert(game);
   BR_LOG_DEBUG("Shutting down game");
+  tile_grid_destroy(&game->tile_grid);
   assets_destroy(&game->assets);
 }
 
