@@ -85,11 +85,16 @@ else ifeq ($(WINDOW_BACKEND),win32)
 endif
 
 # Object files
-OBJ_DIR = $(OUT_DIR)/obj
+# Kept per game, since games can compile the engine with different flags.
+OBJ_DIR = $(OUT_DIR)/obj/$(GAME)
 OBJ = $(patsubst %.c, $(OBJ_DIR)/%.o,$(SRC))
 DEPS = $(OBJ:.o=.d)
 
-.PHONY: all run valgrind clean clean-all copy_assets
+# Holds the flags of the last build. Only written when they change, so that
+# e.g. a different AUDIO_FORMATS rebuilds the objects.
+FLAGS_FILE = $(OBJ_DIR)/cflags
+
+.PHONY: all run valgrind clean clean-all copy_assets FORCE
 
 
 all: $(OUT) copy_assets
@@ -97,7 +102,11 @@ all: $(OUT) copy_assets
 $(PCH_GCH): $(PCH)
 	$(CC) $(CFLAGS) -x c-header $< -o $@
 
-$(OBJ_DIR)/%.o: %.c $(PCH_GCH)
+$(FLAGS_FILE): FORCE
+	@mkdir -p $(dir $@)
+	@echo '$(CFLAGS)' | cmp -s - $@ || echo '$(CFLAGS)' > $@
+
+$(OBJ_DIR)/%.o: %.c $(PCH_GCH) $(FLAGS_FILE)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
