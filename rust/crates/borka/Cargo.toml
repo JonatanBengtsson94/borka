@@ -1,0 +1,22 @@
+[package]
+name = "borka"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+bevy_ecs.workspace = true
+bytemuck.workspace = true
+env_logger.workspace = true
+glam.workspace = true
+image.workspace = true
+kira.workspace = true
+log.workspace = true
+pollster.workspace = true
+rust-embed.workspace = true
+thiserror.workspace = true
+wgpu.workspace = true
+winit.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+rustix.workspace = true

@@ -1,0 +1,20 @@
+[package]
+name = "breakout"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "breakout"
+path = "src/main.rs"
+# Only calls into the library, where the tests are.
+test = false
+
+[dependencies]
+borka.workspace = true
+bevy_ecs.workspace = true
+rust-embed.workspace = true
+fastrand.workspace = true
+
+[dev-dependencies]
+image.workspace = true

@@ -1,0 +1,33 @@
+[workspace]
+resolver = "3"
+members = ["crates/borka", "games/breakout", "games/platformer"]
+default-members = ["games/platformer"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+borka = { path = "crates/borka" }
+bevy_ecs = { version = "0.20", features = ["multi_threaded"] }
+bytemuck = { version = "1.25", features = ["derive"] }
+env_logger = "0.11"
+fastrand = "2.3"
+glam = "0.34"
+image = { version = "0.25", default-features = false, features = ["png"] }
+kira = { version = "0.12", default-features = false, features = ["cpal", "flac", "wav"] }
+log = "0.4"
+pollster = "1.0"
+rust-embed = { version = "8", features = ["include-exclude"] }
+rustix = { version = "1.1", features = ["event", "process", "stdio", "termios"] }
+thiserror = "2.0"
+wgpu = "31"
+winit = "0.30"
+
+# Dependencies are never stepped through, and their debug info takes gigabytes.
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+strip = true

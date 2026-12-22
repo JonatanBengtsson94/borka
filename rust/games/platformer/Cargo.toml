@@ -1,0 +1,20 @@
+[package]
+name = "platformer"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "platformer"
+path = "src/main.rs"
+# Only calls into the library, where the tests are.
+test = false
+
+[dependencies]
+borka.workspace = true
+bevy_ecs.workspace = true
+rust-embed.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+image.workspace = true

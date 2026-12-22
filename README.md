@@ -2,6 +2,8 @@
 
 **Borka** is a game engine written in C, with minimal external dependencies beyond the standard C library and platform APIs.
 
+A rebuild of it in Rust is in progress, see [`rust/`](rust/README.md).
+
 ## Features
 
 - Multithreaded logging system with compile-time log level filtering.
