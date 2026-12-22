@@ -1,4 +1,5 @@
 #include "game.h"
+#include "commands.h"
 #include "components/components.h"
 #include "scenes/scenes.h"
 #include "systems/systems.h"
@@ -28,6 +29,11 @@ bool game_init(Game *game) {
 
   if (!variables_register(game->app->console)) {
     BR_LOG_ERROR("Failed to register variables");
+    goto error;
+  }
+
+  if (!commands_register(game)) {
+    BR_LOG_ERROR("Failed to register commands");
     goto error;
   }
 

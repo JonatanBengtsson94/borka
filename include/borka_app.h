@@ -18,7 +18,8 @@ typedef struct BrApp {
   BrRenderer *renderer; /**< The renderer responsible for drawing. */
   BrRegistry *
       registry; /**< The central data store for the Enitity Component System. */
-  BrConsole *console; /**< Changes registered variables while running. */
+  BrConsole *console; /**< Runs commands and changes variables while
+                         running. */
   bool should_shutdown; /**< Boolean indicating wether the app should shutdown.
                          */
 } BrApp;

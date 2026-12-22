@@ -6,8 +6,8 @@
 /**
  * @brief Opaque console handle.
  *
- * Lets variables be read and changed by name while the game runs. Created and
- * owned by the BrApp.
+ * Lets variables be read and changed, and commands be run, by name while the
+ * game runs. Created and owned by the BrApp.
  */
 typedef struct BrConsole BrConsole;
 
@@ -42,6 +42,37 @@ typedef struct {
 bool br_console_register_int(BrConsole *console, BrConsoleInt *var);
 
 /**
+ * @brief Function that runs a console command.
+ *
+ * @param arguments What was typed after the command's name and a space, so
+ * "scene list" gives "list". Empty if there was nothing more. Never NULL, and
+ * only valid during the call.
+ * @param user_data The pointer given to br_console_register_command().
+ * @return true on success, false if the command failed. The function should
+ * log the reason itself.
+ */
+typedef bool (*BrConsoleCommandFn)(const char *arguments, void *user_data);
+
+/**
+ * @brief Makes a command available in the console.
+ *
+ * @param console Console to register with. Must not be NULL.
+ * @param name What to type to run it. Must not be NULL or empty, contain
+ * whitespace, be "help" or "var", or already be registered. Must
+ * outlive the console, which only borrows it.
+ * @param description What the command does, shown by "help". Must not be NULL,
+ * and must outlive the console, which only borrows it.
+ * @param function Function that runs the command. Must not be NULL. Called
+ * from br_console_execute() and br_console_poll_terminal().
+ * @param user_data Passed on to function. May be NULL.
+ * @return true on success, false if the console has no room for more
+ * commands.
+ */
+bool br_console_register_command(BrConsole *console, const char *name,
+                                 const char *description,
+                                 BrConsoleCommandFn function, void *user_data);
+
+/**
  * @brief Runs a single line of console input.
  *
  * The result is logged. Supported lines:
@@ -50,11 +81,12 @@ bool br_console_register_int(BrConsole *console, BrConsoleInt *var);
  * - "var name" shows a variable.
  * - "var name=value" sets a variable.
  * - "var name reset" restores a variable to its default.
+ * - "name arguments" runs a registered command.
  *
  * @param console Console to run the line in. Must not be NULL.
  * @param line Line to run. Must not be NULL. An empty line does nothing.
  * @return true on success, false if the line is invalid, in which case no
- * variable is changed.
+ * variable is changed, or if a registered command failed.
  */
 bool br_console_execute(BrConsole *console, const char *line);
 

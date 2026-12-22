@@ -6,11 +6,21 @@
 #include <errno.h>
 
 #define MAX_VARS 64
+#define MAX_COMMANDS 32
 #define MAX_LINE_LENGTH 256
+
+typedef struct {
+  const char *name;
+  const char *description;
+  BrConsoleCommandFn function;
+  void *user_data;
+} Command;
 
 struct BrConsole {
   BrConsoleInt *vars[MAX_VARS];
   int var_count;
+  Command commands[MAX_COMMANDS];
+  int command_count;
 
   // Terminal input can arrive in pieces, so a line is collected here until its
   // newline shows up.
@@ -24,6 +34,15 @@ static BrConsoleInt *find_var(const BrConsole *console, const char *name) {
   for (int i = 0; i < console->var_count; i++) {
     if (strcmp(console->vars[i]->name, name) == 0)
       return console->vars[i];
+  }
+  return NULL;
+}
+
+static const Command *find_command(const BrConsole *console,
+                                   const char *name) {
+  for (int i = 0; i < console->command_count; i++) {
+    if (strcmp(console->commands[i].name, name) == 0)
+      return &console->commands[i];
   }
   return NULL;
 }
@@ -61,12 +80,15 @@ static void reset_var(BrConsoleInt *var) {
   var->value = var->default_value;
 }
 
-static void execute_help(void) {
+static void execute_help(const BrConsole *console) {
   BR_LOG_INFO("help - Show this list");
   BR_LOG_INFO("var list - Show every variable");
   BR_LOG_INFO("var <name> - Show a variable");
   BR_LOG_INFO("var <name>=<value> - Set a variable");
   BR_LOG_INFO("var <name> reset - Restore a variable to its default");
+  for (int i = 0; i < console->command_count; i++)
+    BR_LOG_INFO("%s - %s", console->commands[i].name,
+                console->commands[i].description);
 }
 
 // Modifies arguments, which is everything after "var ".
@@ -163,6 +185,28 @@ bool br_console_register_int(BrConsole *console, BrConsoleInt *var) {
   return true;
 }
 
+bool br_console_register_command(BrConsole *console, const char *name,
+                                 const char *description,
+                                 BrConsoleCommandFn function, void *user_data) {
+  assert(console && name && description && function);
+  assert(name[0] != '\0' && !strpbrk(name, " \t\r\n"));
+  assert(strcmp(name, "help") != 0 && strcmp(name, "var") != 0);
+  assert(!find_command(console, name));
+
+  if (console->command_count >= MAX_COMMANDS) {
+    BR_LOG_ERROR("Console is full, could not register command %s", name);
+    return false;
+  }
+
+  console->commands[console->command_count++] =
+      (Command){.name = name,
+                .description = description,
+                .function = function,
+                .user_data = user_data};
+  BR_LOG_DEBUG("Registered console command %s", name);
+  return true;
+}
+
 bool br_console_execute(BrConsole *console, const char *line) {
   assert(console && line);
   BR_LOG_TRACE("Executing console line \"%s\"", line);
@@ -186,12 +230,19 @@ bool br_console_execute(BrConsole *console, const char *line) {
     arguments = buffer + length;
 
   if (strcmp(buffer, "help") == 0) {
-    execute_help();
+    execute_help(console);
     return true;
   }
 
   if (strcmp(buffer, "var") == 0)
     return execute_var(console, arguments);
+
+  const Command *command = find_command(console, buffer);
+  if (command) {
+    BR_LOG_TRACE("Running command %s with arguments \"%s\"", buffer,
+                 arguments);
+    return command->function(arguments, command->user_data);
+  }
 
   BR_LOG_WARN("Unknown command \"%s\", try \"help\"", buffer);
   return false;

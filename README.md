@@ -12,7 +12,7 @@
 - Entity-Component-System (ECS) architecture.
 - Bitmap font rendering with per-font character sets.
 - Asynchronous audio playback with mixing and looping.
-- Console for changing variables from the terminal while the game runs.
+- Console for changing variables and running commands from the terminal while the game runs.
 
 ## Supported Platforms
 
