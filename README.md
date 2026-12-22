@@ -7,6 +7,8 @@
 - Multithreaded logging system with compile-time log level filtering.
 - PNG image decoding.
 - DEFLATE decompression.
+- WAV and FLAC audio decoding.
+- Layered 2D rendering with per-layer offsets.
 - Entity-Component-System (ECS) architecture.
 - Bitmap font rendering with per-font character sets.
 - Asynchronous audio playback with mixing and looping.
@@ -18,6 +20,12 @@
 
 - **Windowing** Wayland
 - **Rendering** Software renderer
+- **Audio** ALSA
+
+### Windows
+
+Not usable yet. Only logging is implemented; the window, renderer and audio
+backends are stubs.
 
 ## Local Development
 
@@ -25,6 +33,18 @@
 
 - gcc
 - make
+
+#### Linux
+
+- Wayland client development files
+- ALSA development files
+- valgrind (optional, for `make valgrind`)
+
+On Debian and Ubuntu, everything can be installed with:
+
+```sh
+sudo apt install gcc make libwayland-dev libasound2-dev valgrind
+```
 
 ### Quickstart
 
@@ -54,25 +74,7 @@ that verify your build environment:
 - `audio` - loads and plays a sound, no window/renderer/ECS
 - `input` - opens a window and logs key press/release events, no audio/ECS
 - `breakout` - a full game, test the renderer, audio and input systems
-- `platformer` - work in progress: a player you can move left and right over a
-  row of ground tiles
-
-### Console
-
-While `platformer` runs, type in the terminal it was started from to change
-variables on the fly:
-
-| Input | Description |
-|---|---|
-| `help` | Show the available commands |
-| `var list` | Show every variable |
-| `var gravity` | Show a variable |
-| `var gravity=100` | Set a variable |
-| `var gravity reset` | Restore a variable to its default |
-
-Changes last until the game exits. The variables and their defaults are in
-`src/games/platformer/variables.c`. Release builds only print warnings, so
-there a successful command shows nothing.
+- `platformer` - a 2D platformer, work in progress
 
 ### Build Options
 
@@ -98,6 +100,12 @@ per game in `src/games/<game>.mk` to override the default.
 | `make valgrind` | Build and run under Valgrind with leak-check enabled, using the suppressions in `valgrind.supp` |
 | `make clean` | Remove build output for the current `BUILD` type |
 | `make clean-all` | Remove all build output |
+
+### Logs
+
+Logs are printed to the terminal and written to `bin/<BUILD>/logs/`. Every
+session starts a new file, and the five previous ones are kept as `.log.1`
+(newest) to `.log.5`.
 
 ### Audio Assets
 
