@@ -3,6 +3,7 @@
 
 #include "borka_console.h"
 #include "borka_ecs.h"
+#include "borka_event.h"
 #include "borka_render.h"
 #include "borka_window.h"
 
@@ -52,5 +53,36 @@ BrApp *br_app_create(const char *title, int width, int height);
  * @param The BrApp instance to destroy. Passing NULL is safe and does nothing.
  */
 void br_app_destroy(BrApp *app);
+
+/**
+ * @brief What a game does each frame, passed to br_app_run().
+ */
+typedef struct {
+  /** Called for each event the engine does not handle itself, which is every
+   * event except closing and resizing the window. Must not be NULL. */
+  void (*handle_event)(void *data, BrEvent event);
+  /** Called once per frame, after its events. delta_time is the time since the
+   * last frame in seconds, but never more than 0.05. Must not be NULL. */
+  void (*update)(void *data, double delta_time);
+  void *data;  /**< Passed to both functions, typically the game's state. */
+  int max_fps; /**< Most frames per second to run. Must be above 20. Ignored on
+                  the web, where the browser sets the pace. */
+} BrAppLoop;
+
+/**
+ * @brief Runs the main loop until app->should_shutdown is set.
+ *
+ * Every frame polls the window for events, runs lines typed in the terminal
+ * the game was started from in the app's console (only on Linux), and updates
+ * the game. Closing the window sets should_shutdown, and resizing it resizes
+ * the renderer.
+ *
+ * @param app App to run. Must not be NULL.
+ * @param loop What to do each frame. Copied, but its data is only borrowed.
+ *
+ * @note On the web this never returns, so nothing after it runs. The browser
+ * frees everything when the page is closed.
+ */
+void br_app_run(BrApp *app, BrAppLoop loop);
 
 #endif // BORKA_APP_H

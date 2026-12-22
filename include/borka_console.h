@@ -58,15 +58,4 @@ bool br_console_register_int(BrConsole *console, BrConsoleInt *var);
  */
 bool br_console_execute(BrConsole *console, const char *line);
 
-/**
- * @brief Runs lines typed in the terminal the game was started from.
- *
- * Never blocks. Call it once per frame.
- *
- * @param console Console to run the lines in. Must not be NULL.
- *
- * @note Only supported on Linux, does nothing on other platforms.
- */
-void br_console_poll_terminal(BrConsole *console);
-
 #endif // BORKA_CONSOLE_H

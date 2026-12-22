@@ -43,12 +43,14 @@ endif
 # Platform configuration
 ifeq ($(PLATFORM),linux)
 	CFLAGS += -D_POSIX_C_SOURCE=199309L
+	SRC += $(wildcard src/engine/app/platform/linux/*.c)
 	SRC += $(wildcard src/engine/log/platform/linux/*.c)
 	SRC += $(wildcard src/engine/console/platform/linux/*.c)
 	SRC += $(wildcard src/engine/audio/platform/linux/*.c)
 	LDFLAGS += -lasound
 else ifeq ($(PLATFORM),windows)
 	CFLAGS += -D_WIN32_WINNT=0x0600
+	SRC += $(wildcard src/engine/app/platform/windows/*.c)
 	SRC += $(wildcard src/engine/log/platform/windows/*.c)
 	SRC += $(wildcard src/engine/console/platform/windows/*.c)
 	SRC += $(wildcard src/engine/audio/platform/windows/*.c)
