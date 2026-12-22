@@ -39,11 +39,9 @@ impl WindowRenderer {
         let mut config = surface
             .get_default_config(&adapter, size.width.max(1), size.height.max(1))
             .ok_or(Error::SurfaceUnsupported)?;
-        // The game's colors are already the ones to show, so an sRGB surface
-        // must not convert them again.
-        let format = config.format.remove_srgb_suffix();
-        config.view_formats = vec![format];
-        config.present_mode = wgpu::PresentMode::AutoVsync;
+        let supported = surface.get_capabilities(&adapter);
+        config.format = pick_format(&supported.formats);
+        config.present_mode = pick_present_mode(&supported.present_modes);
         log::debug!("Configuring the surface: {config:?}");
         surface.configure(&renderer.device, &config);
 
@@ -56,7 +54,7 @@ impl WindowRenderer {
                 layouts: &[Some(&layout)],
                 buffers: &[],
                 topology: wgpu::PrimitiveTopology::TriangleList,
-                format,
+                format: config.format,
                 blend: None,
             },
         );
@@ -85,9 +83,9 @@ impl WindowRenderer {
         self.surface.configure(&self.renderer.device, &self.config);
     }
 
-    /// Returns false if the window could not be drawn to this time, for example
+    /// Skips the frame if the window cannot be drawn to right now, for example
     /// since it is hidden.
-    pub(crate) fn render(&mut self, draws: &DrawQueue, textures: &Textures) -> Result<bool, Error> {
+    pub(crate) fn render(&mut self, draws: &DrawQueue, textures: &Textures) -> Result<(), Error> {
         let mut outdated = false;
         let frame = match self.surface.get_current_texture() {
             wgpu::CurrentSurfaceTexture::Success(frame) => frame,
@@ -98,28 +96,25 @@ impl WindowRenderer {
             wgpu::CurrentSurfaceTexture::Outdated => {
                 log::debug!("The surface is outdated, configuring it again");
                 self.surface.configure(&self.renderer.device, &self.config);
-                return Ok(false);
+                return Ok(());
             }
             wgpu::CurrentSurfaceTexture::Lost => {
                 log::warn!("The surface is lost, creating it again");
                 self.surface = self.instance.create_surface(self.window.clone())?;
                 self.surface.configure(&self.renderer.device, &self.config);
-                return Ok(false);
+                return Ok(());
             }
             skipped @ (wgpu::CurrentSurfaceTexture::Timeout
             | wgpu::CurrentSurfaceTexture::Occluded
             | wgpu::CurrentSurfaceTexture::Validation) => {
                 log::trace!("Skipping a frame: {skipped:?}");
-                return Ok(false);
+                return Ok(());
             }
         };
 
         self.renderer.render(draws, textures);
 
-        let view = frame.texture.create_view(&wgpu::TextureViewDescriptor {
-            format: Some(self.config.format.remove_srgb_suffix()),
-            ..Default::default()
-        });
+        let view = frame.texture.create_view(&Default::default());
         let mut encoder = self
             .renderer
             .device
@@ -139,8 +134,38 @@ impl WindowRenderer {
         if outdated {
             self.surface.configure(&self.renderer.device, &self.config);
         }
-        Ok(true)
+        Ok(())
     }
+}
+
+/// The game's colors are already the ones to show, so the surface must not
+/// convert them to sRGB again.
+///
+/// An sRGB surface could instead be drawn to through a view of another format,
+/// but OpenGL does not support that.
+fn pick_format(supported: &[wgpu::TextureFormat]) -> wgpu::TextureFormat {
+    let format = supported.iter().find(|format| {
+        matches!(
+            format,
+            wgpu::TextureFormat::Rgba8Unorm | wgpu::TextureFormat::Bgra8Unorm
+        )
+    });
+    match format {
+        Some(&format) => format,
+        None => {
+            log::warn!("Colors may look wrong, the window only supports {supported:?}");
+            supported[0]
+        }
+    }
+}
+
+/// Mailbox shows the newest frame each time the screen refreshes. The game never
+/// has to wait for the screen, and still does not tear.
+fn pick_present_mode(supported: &[wgpu::PresentMode]) -> wgpu::PresentMode {
+    if supported.contains(&wgpu::PresentMode::Mailbox) {
+        return wgpu::PresentMode::Mailbox;
+    }
+    wgpu::PresentMode::Fifo
 }
 
 /// Where to put the game in the window: centered, and as large as fits. Pixels
@@ -161,6 +186,14 @@ fn fit(game: UVec2, window: UVec2) -> (Vec2, Vec2) {
 mod tests {
     use super::*;
     use glam::{uvec2, vec2};
+
+    #[test]
+    fn picks_a_format_that_keeps_colors_as_they_are() {
+        use wgpu::TextureFormat::{Bgra8Unorm, Bgra8UnormSrgb, Rgba8Unorm, Rgba16Float};
+        assert_eq!(pick_format(&[Bgra8UnormSrgb, Bgra8Unorm]), Bgra8Unorm);
+        assert_eq!(pick_format(&[Rgba16Float, Rgba8Unorm]), Rgba8Unorm);
+        assert_eq!(pick_format(&[Bgra8UnormSrgb]), Bgra8UnormSrgb);
+    }
 
     #[test]
     fn scales_by_whole_numbers_and_centers() {

@@ -20,9 +20,9 @@ const WINDOW_SCALE: u32 = 3;
 // move things so far that they pass through each other.
 const MAX_DELTA: f32 = 0.05;
 
-// Hidden windows do not wait for the screen, so without this the game would
-// keep a whole CPU core busy.
-const HIDDEN_FRAME_TIME: Duration = Duration::from_millis(15);
+// At most 500 updates per second. That is more than a screen shows, but the
+// game reacts to keys sooner and moves things in smaller steps.
+const UPDATE_TIME: Duration = Duration::from_millis(2);
 
 /// Plays a game in a window until it is closed. Return what it returns from
 /// `main`.
@@ -49,12 +49,12 @@ fn play(mut app: App) -> Result<(), Error> {
     }
 
     let event_loop = EventLoop::new()?;
-    event_loop.set_control_flow(ControlFlow::Poll);
     let mut runner = Runner {
         app,
         terminal: Terminal::open(),
         view: None,
-        last_frame: Instant::now(),
+        last_update: Instant::now(),
+        rate: Rate::new(),
         error: None,
     };
     event_loop.run_app(&mut runner)?;
@@ -69,12 +69,43 @@ struct View {
     renderer: WindowRenderer,
 }
 
+/// Logs how often the game updates and draws, which can differ.
+struct Rate {
+    since: Instant,
+    updates: u32,
+    draws: u32,
+}
+
+impl Rate {
+    fn new() -> Self {
+        Self {
+            since: Instant::now(),
+            updates: 0,
+            draws: 0,
+        }
+    }
+
+    fn log(&mut self) {
+        let seconds = self.since.elapsed().as_secs_f32();
+        if seconds < 1.0 {
+            return;
+        }
+        log::trace!(
+            "{:.0} updates and {:.0} draws per second",
+            self.updates as f32 / seconds,
+            self.draws as f32 / seconds
+        );
+        *self = Self::new();
+    }
+}
+
 struct Runner {
     app: App,
     terminal: Terminal,
     // Created once the window system is ready.
     view: Option<View>,
-    last_frame: Instant,
+    last_update: Instant,
+    rate: Rate,
     // Kept until the event loop has stopped, since its callbacks return nothing.
     error: Option<Error>,
 }
@@ -93,7 +124,7 @@ impl Runner {
         Ok(View { window, renderer })
     }
 
-    fn frame(&mut self) -> Result<(), Error> {
+    fn update(&mut self) {
         for line in self.terminal.lines() {
             match self.app.execute(&line) {
                 Ok(answer) => answer.lines().for_each(|line| log::info!("{line}")),
@@ -102,17 +133,20 @@ impl Runner {
         }
 
         let now = Instant::now();
-        let delta = (now - self.last_frame).as_secs_f32().min(MAX_DELTA);
-        self.last_frame = now;
+        let delta = (now - self.last_update).as_secs_f32().min(MAX_DELTA);
+        self.last_update = now;
         self.app.step(delta);
+        self.rate.updates += 1;
+        self.rate.log();
+    }
 
-        if let Some(view) = &mut self.view {
-            let world = self.app.world();
-            if !view.renderer.render(world.resource(), world.resource())? {
-                std::thread::sleep(HIDDEN_FRAME_TIME);
-            }
-        }
-        Ok(())
+    fn draw(&mut self) -> Result<(), Error> {
+        let Some(view) = &mut self.view else {
+            return Ok(());
+        };
+        self.rate.draws += 1;
+        let world = self.app.world();
+        view.renderer.render(world.resource(), world.resource())
     }
 }
 
@@ -124,7 +158,7 @@ impl ApplicationHandler for Runner {
         match self.open(event_loop) {
             Ok(view) => {
                 self.view = Some(view);
-                self.last_frame = Instant::now();
+                self.last_update = Instant::now();
             }
             Err(error) => {
                 self.error = Some(error);
@@ -158,10 +192,8 @@ impl ApplicationHandler for Runner {
                 ElementState::Released => self.app.release(key),
             },
             WindowEvent::RedrawRequested => {
-                if let Err(error) = self.frame() {
+                if let Err(error) = self.draw() {
                     self.error = Some(error);
-                    event_loop.exit();
-                } else if self.app.should_exit() {
                     event_loop.exit();
                 }
             }
@@ -169,9 +201,22 @@ impl ApplicationHandler for Runner {
         }
     }
 
-    fn about_to_wait(&mut self, _: &ActiveEventLoop) {
-        if let Some(view) = &self.view {
-            view.window.request_redraw();
+    // Updates here and not when redrawing, since redraws can be held back until
+    // the screen is ready for the next one.
+    fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+        if self.view.is_none() {
+            return;
         }
+        if self.last_update.elapsed() >= UPDATE_TIME {
+            self.update();
+            if self.app.should_exit() {
+                event_loop.exit();
+                return;
+            }
+            if let Some(view) = &self.view {
+                view.window.request_redraw();
+            }
+        }
+        event_loop.set_control_flow(ControlFlow::WaitUntil(self.last_update + UPDATE_TIME));
     }
 }
