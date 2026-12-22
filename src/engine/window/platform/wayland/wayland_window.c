@@ -349,6 +349,11 @@ void br_window_destroy(BrWindow *window) {
   window_cleanup(window);
 }
 
+BrVec2 br_window_get_size(const BrWindow *window) {
+  assert(window);
+  return (BrVec2){window->width, window->height};
+}
+
 bool br_window_poll_events(BrWindow *window, BrEvent *out_event) {
   assert(window);
   assert(out_event);

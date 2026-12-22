@@ -73,7 +73,6 @@ ifeq ($(WINDOW_BACKEND),wayland)
 	SRC += $(wildcard src/engine/window/platform/wayland/*.c)
 
 	ifeq ($(RENDER_BACKEND),software)
-		SRC += src/engine/render/software/br_software_renderer.c
 		SRC += $(wildcard src/engine/render/software/platform/wayland/*.c)
 	endif
 
@@ -81,7 +80,6 @@ else ifeq ($(WINDOW_BACKEND),win32)
 	SRC += $(wildcard src/engine/window/platform/win32/*.c)
 
 	ifeq ($(RENDER_BACKEND), software)
-		SRC += src/engine/render/software/br_software_renderer.c
 		SRC += $(wildcard src/engine/render/software/platform/windows/*.c)
 	endif
 endif
