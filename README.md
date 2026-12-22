@@ -22,6 +22,14 @@
 - **Rendering** Software renderer
 - **Audio** ALSA
 
+### Web
+
+- **Windowing** HTML canvas
+- **Rendering** Software renderer
+- **Audio** Web Audio
+
+Games are compiled to WebAssembly with Emscripten.
+
 ### Windows
 
 Not usable yet. Only logging is implemented; the window, renderer and audio
@@ -46,6 +54,11 @@ On Debian and Ubuntu, everything can be installed with:
 sudo apt install gcc make libwayland-dev libasound2-dev valgrind
 ```
 
+#### Web
+
+- [Emscripten](https://emscripten.org/docs/getting_started/downloads.html), with
+  `emcc` on the `PATH`. Tested with 7.0.5.
+
 ### Quickstart
 
 Build and run the default game (`platformer`):
@@ -63,6 +76,16 @@ make GAME=audio
 make run GAME=audio
 ```
 
+Build a game for the web and serve it on http://localhost:8000:
+
+```sh
+make run PLATFORM=web GAME=breakout
+```
+
+To publish it, upload the folder `bin/web/<BUILD>/<GAME>` to any web server.
+Opening its `index.html` straight from disk does not work, since browsers refuse
+to load the game that way.
+
 ### Games
 
 `platformer` is the game currently in development. The rest are examples
@@ -76,16 +99,20 @@ that verify your build environment:
 - `breakout` - a full game, test the renderer, audio and input systems
 - `platformer` - a 2D platformer, work in progress
 
+`platformer` and `breakout` also run on the web. The others have their own main
+loop instead of using `br_app_run`, and that would freeze a browser tab.
+
 ### Build Options
 
 | Variable | Values | Default |
 |---|---|---|
 | `GAME` | `platformer`, `breakout`, `logging`, `window`, `render`, `audio`, `input` | `platformer` |
 | `BUILD` | `debug`, `trace`, `release` | `debug` |
-| `PLATFORM` | `linux`, `windows` | `linux` |
-| `WINDOW_BACKEND` | `wayland`, `win32` | `wayland` |
+| `PLATFORM` | `linux`, `web`, `windows` | `linux` |
+| `WINDOW_BACKEND` | `wayland`, `win32`, `web` | `wayland`, or `web` for `PLATFORM=web` |
 | `RENDER_BACKEND` | `software` | `software` |
 | `AUDIO_FORMATS` | space separated list of `wav`, `flac` | `flac` |
+| `WEB_PORT` | port that `make run PLATFORM=web` serves on | `8000` |
 
 Only the audio formats listed in `AUDIO_FORMATS` are compiled in, so a game
 that ships `.flac` assets links no `.wav` decoding code and vice versa. Set it
@@ -97,8 +124,8 @@ per game in `src/games/<game>.mk` to override the default.
 |---|---|
 | `make` / `make all` | Build the selected `GAME` |
 | `make run` | Build (if needed) and run the selected `GAME` |
-| `make valgrind` | Build and run under Valgrind with leak-check enabled, using the suppressions in `valgrind.supp` |
-| `make clean` | Remove build output for the current `BUILD` type |
+| `make valgrind` | Linux only. Build and run under Valgrind with leak-check enabled, using the suppressions in `valgrind.supp` |
+| `make clean` | Remove build output for the current `BUILD` type and `PLATFORM` |
 | `make clean-all` | Remove all build output |
 
 ### Logs
@@ -106,6 +133,13 @@ per game in `src/games/<game>.mk` to override the default.
 Logs are printed to the terminal and written to `bin/<BUILD>/logs/`. Every
 session starts a new file, and the five previous ones are kept as `.log.1`
 (newest) to `.log.5`.
+
+On the web, logs go to the console in the browser's developer tools. Since there
+is no terminal, that is also where to type lines for the engine's console:
+
+```js
+borka("help")
+```
 
 ### Audio Assets
 
@@ -166,5 +200,7 @@ glyphs.
 GAME_OUT = mygame
 GAME_SRC = $(shell find src/games/mygame -name '*.c')
 ```
+   Add `WEB_SUPPORT = yes` if the game uses `br_app_run`, to allow building it
+   for the web.
 3. Add assets to `assets/mygame/`
 4. Build with `make GAME=mygame`

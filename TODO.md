@@ -17,6 +17,11 @@
 - [x] Resizing
 - [x] Input
 
+### Web
+- [x] Input
+- [x] Scaling
+- [ ] Touch input
+
 ### Win32
 - [ ] Closing
 - [ ] Resizing
@@ -52,6 +57,10 @@
 - [x] Decode flac
 
 ### ALSA
+- [x] Play sound
+- [x] Mixer
+
+### Web
 - [x] Play sound
 - [x] Mixer
 
