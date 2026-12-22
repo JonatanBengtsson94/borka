@@ -1,6 +1,7 @@
 #include "pch.h"
 
 #include "app/br_app.h"
+#include "audio/br_audio.h"
 #include "borka_log.h"
 #include <emscripten/emscripten.h>
 #include <emscripten/html5.h>
@@ -14,6 +15,8 @@ static void run_frame(void *data) {
     emscripten_cancel_main_loop();
     // Nothing handles key events any more, so leave them to the browser.
     emscripten_html5_remove_all_event_listeners();
+    // Music would otherwise keep looping.
+    br_audio_shutdown();
   }
 }
 
