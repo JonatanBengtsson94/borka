@@ -18,6 +18,7 @@ typedef struct {
 typedef struct {
   Textures textures;
   Animations animations;
+  BrFont font;
 } Assets;
 
 // Expects a zeroed Assets, so a partial load can be cleaned up.

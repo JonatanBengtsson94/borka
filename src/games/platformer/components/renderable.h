@@ -12,6 +12,7 @@ typedef enum {
   RENDER_LAYER_TERRAIN,
   RENDER_LAYER_WORLD,
   RENDER_LAYER_FOREGROUND,
+  RENDER_LAYER_UI,
 } RenderLayer;
 
 typedef struct {
@@ -29,8 +30,8 @@ typedef struct {
     } region;
 
     struct {
-      BrFont *font;
-      char *text;
+      const BrFont *font;
+      const char *text; // Borrowed, so it has to outlive the entity.
     } text;
   };
 } Renderable;

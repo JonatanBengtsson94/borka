@@ -36,9 +36,8 @@ bool game_init(Game *game) {
     goto error;
   }
 
-  // TODO: Should load main menu when it exists
-  if (!scene_load(game, SCENE_SANDBOX)) {
-    BR_LOG_ERROR("Failed to load sandbox scene");
+  if (!scene_load(game, SCENE_MAIN_MENU)) {
+    BR_LOG_ERROR("Failed to load main menu scene");
     goto error;
   }
 
@@ -57,6 +56,21 @@ void game_handle_event(Game *game, BrEvent event) {
   if (event.type != BR_EVENT_KEY_PRESSED &&
       event.type != BR_EVENT_KEY_RELEASED) {
     BR_LOG_TRACE("Ignoring non-key event of type %d", event.type);
+    return;
+  }
+
+  // The key that starts the game is not forwarded, or starting with the jump
+  // key would make the player jump.
+  if (game->scene == SCENE_MAIN_MENU) {
+    if (event.type != BR_EVENT_KEY_PRESSED)
+      return;
+
+    BR_LOG_DEBUG("Key %d pressed in main menu, starting game",
+                 event.data.keycode);
+    if (!scene_load(game, SCENE_SANDBOX)) {
+      BR_LOG_ERROR("Failed to load sandbox scene, shutting down");
+      game->app->should_shutdown = true;
+    }
     return;
   }
 

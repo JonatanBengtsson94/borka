@@ -8,3 +8,4 @@
 - [x] Collision - Make player stand on ground.
 - [x] Tilemap
 - [x] Jumping
+- [x] Main menu

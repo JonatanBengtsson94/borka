@@ -15,6 +15,10 @@ void assets_destroy(Assets *assets) {
     br_texture_destroy(assets->textures.deathzone_texture);
     assets->textures.deathzone_texture = NULL;
   }
+  if (assets->font.font_atlas) {
+    br_texture_destroy(assets->font.font_atlas);
+    assets->font.font_atlas = NULL;
+  }
 }
 
 bool assets_load(Assets *assets) {
@@ -76,6 +80,20 @@ bool assets_load(Assets *assets) {
     goto error;
   }
   BR_LOG_TRACE("Loaded deathzone texture");
+
+  BrTexture *font_atlas = br_texture_create("assets/fonts/font_atlas.png");
+  if (!font_atlas) {
+    BR_LOG_ERROR("Failed to load font atlas");
+    goto error;
+  }
+
+  // Stores the atlas even on failure, so assets_destroy still frees it.
+  if (!br_font_init(&assets->font, font_atlas, (BrVec2){8, 8}, (BrVec2){2, 2},
+                    "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")) {
+    BR_LOG_ERROR("Failed to set up font");
+    goto error;
+  }
+  BR_LOG_TRACE("Loaded font");
 
   return true;
 
