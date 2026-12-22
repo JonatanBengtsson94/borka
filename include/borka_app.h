@@ -72,10 +72,13 @@ typedef struct {
 /**
  * @brief Runs the main loop until app->should_shutdown is set.
  *
- * Every frame polls the window for events, runs lines typed in the terminal
- * the game was started from in the app's console (only on Linux), and updates
- * the game. Closing the window sets should_shutdown, and resizing it resizes
- * the renderer.
+ * Every frame polls the window for events, runs typed lines in the app's
+ * console, and updates the game. Closing the window sets should_shutdown, and
+ * resizing it resizes the renderer.
+ *
+ * On Linux, lines are typed in the terminal the game was started from. On the
+ * web, they are passed to borka() in the browser's developer tools, for example
+ * borka("help").
  *
  * @param app App to run. Must not be NULL.
  * @param loop What to do each frame. Copied, but its data is only borrowed.
