@@ -1,6 +1,7 @@
 #include "borka_app.h"
 #include "audio/br_audio.h"
 #include "borka_log.h"
+#include "console/br_console.h"
 #include "ecs/br_registry.h"
 #include "log/br_logger.h"
 #include "render/br_renderer.h"
@@ -19,6 +20,7 @@ static void app_cleanup(BrApp *app) {
   if (app->registry) {
     br_registry_destroy(app->registry);
   }
+  br_console_destroy(app->console);
   br_audio_shutdown();
   br_logger_shutdown();
   free(app);
@@ -51,6 +53,12 @@ BrApp *br_app_create(const char *title, int width, int height) {
     goto error;
   }
   app->registry = registry;
+
+  app->console = br_console_create();
+  if (!app->console) {
+    BR_LOG_ERROR("Failed to create console");
+    goto error;
+  }
 
   app->window = br_window_create(title, width, height);
   if (!app->window) {

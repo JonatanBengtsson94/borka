@@ -9,9 +9,7 @@
 
 #define TILE_SIZE 16
 
-// Player stats
-#define BASE_SPEED 100
-#define JUMP_POWER 250
+// Player size
 #define PLAYER_WIDTH 16
 #define PLAYER_HEIGHT 32
 
@@ -25,9 +23,5 @@
 #define PLAYER_JUMP_FRAME_TIME 0.08f
 #define PLAYER_FALL_FRAMES 4
 #define PLAYER_FALL_FRAME_TIME 0.1f
-
-// Phyiscs
-#define GRAVITY 600
-#define MAX_FALL_SPEED 300
 
 #endif // CONSTANTS_H

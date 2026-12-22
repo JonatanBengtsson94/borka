@@ -10,6 +10,7 @@
 - Entity-Component-System (ECS) architecture.
 - Bitmap font rendering with per-font character sets.
 - Asynchronous audio playback with mixing and looping.
+- Console for changing variables from the terminal while the game runs.
 
 ## Supported Platforms
 
@@ -55,6 +56,23 @@ that verify your build environment:
 - `breakout` - a full game, test the renderer, audio and input systems
 - `platformer` - work in progress: a player you can move left and right over a
   row of ground tiles
+
+### Console
+
+While `platformer` runs, type in the terminal it was started from to change
+variables on the fly:
+
+| Input | Description |
+|---|---|
+| `help` | Show the available commands |
+| `var list` | Show every variable |
+| `var gravity` | Show a variable |
+| `var gravity=100` | Set a variable |
+| `var gravity reset` | Restore a variable to its default |
+
+Changes last until the game exits. The variables and their defaults are in
+`src/games/platformer/variables.c`. Release builds only print warnings, so
+there a successful command shows nothing.
 
 ### Build Options
 

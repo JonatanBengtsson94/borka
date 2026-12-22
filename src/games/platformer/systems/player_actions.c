@@ -1,6 +1,6 @@
 #include "components/components.h"
-#include "constants.h"
 #include "systems.h"
+#include "variables.h"
 
 void system_player_actions(BrRegistry *registry) {
   assert(registry);
@@ -27,7 +27,7 @@ void system_player_actions(BrRegistry *registry) {
     else
       horizontal = 0;
 
-    v->vx = horizontal * BASE_SPEED;
+    v->vx = horizontal * var_base_speed.value;
 
     bool left = horizontal < 0;
     if (horizontal != 0 && f->left != left) {
@@ -37,7 +37,7 @@ void system_player_actions(BrRegistry *registry) {
     }
 
     if (ic->jump_pressed && b->grounded) {
-      v->vy = -JUMP_POWER;
+      v->vy = -var_jump_power.value;
       // One jump per press, so holding the key doesn't keep jumping.
       ic->jump_pressed = false;
       BR_LOG_TRACE("Entity %u jumped", query->current_entity);

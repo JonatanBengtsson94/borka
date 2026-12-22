@@ -40,6 +40,7 @@ int main() {
       }
     }
 
+    br_console_poll_terminal(app->console);
     game_update(&game, delta_time);
 
     // Frame cap

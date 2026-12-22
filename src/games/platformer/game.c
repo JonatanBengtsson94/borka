@@ -2,6 +2,7 @@
 #include "components/components.h"
 #include "scenes/scenes.h"
 #include "systems/systems.h"
+#include "variables.h"
 
 void game_shutdown(Game *game) {
   assert(game);
@@ -22,6 +23,11 @@ bool game_init(Game *game) {
 
   if (!systems_register(game->app->registry)) {
     BR_LOG_ERROR("Failed to register systems");
+    goto error;
+  }
+
+  if (!variables_register(game->app->console)) {
+    BR_LOG_ERROR("Failed to register variables");
     goto error;
   }
 

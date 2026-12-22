@@ -1,6 +1,6 @@
 #include "components/components.h"
-#include "constants.h"
 #include "systems.h"
+#include "variables.h"
 
 void system_gravity(BrRegistry *registry, double delta_time) {
   assert(registry);
@@ -16,8 +16,8 @@ void system_gravity(BrRegistry *registry, double delta_time) {
     // Collision sets it again if the entity is still standing on something.
     b->grounded = false;
 
-    v->vy += GRAVITY * delta_time;
-    if (v->vy > MAX_FALL_SPEED)
-      v->vy = MAX_FALL_SPEED;
+    v->vy += var_gravity.value * delta_time;
+    if (v->vy > var_max_fall_speed.value)
+      v->vy = var_max_fall_speed.value;
   }
 }
