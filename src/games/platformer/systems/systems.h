@@ -22,6 +22,7 @@ extern BrSystemId SYSTEM_GRAVITY;
 extern BrSystemId SYSTEM_COLLISION_DETECTION;
 extern BrSystemId SYSTEM_COLLISION_TILEMAP;
 extern BrSystemId SYSTEM_ANIMATION;
+extern BrSystemId SYSTEM_ANIMATION_TILEMAP;
 extern BrSystemId SYSTEM_ANIMATION_SELECT;
 
 bool systems_register(BrRegistry *registry);

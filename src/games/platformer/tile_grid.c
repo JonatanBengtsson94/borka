@@ -17,11 +17,50 @@ static TileId tile_from_char(char c) {
   return TILE_EMPTY;
 }
 
-static void set_type(TileGrid *grid, TileId id, const BrTexture *texture,
-                     Layer layer) {
+// The sheet size is in tiles.
+static void set_type(TileGrid *grid, TileId id, BrTexture *texture,
+                     BrVec2 sheet_size, Layer layer) {
   assert(texture);
-  assert(texture->size.x == TILE_SIZE && texture->size.y == TILE_SIZE);
+  assert(texture->size.x == sheet_size.x * TILE_SIZE);
+  assert(texture->size.y == sheet_size.y * TILE_SIZE);
+  (void)sheet_size; // Only read by asserts and logs, which release drops.
   grid->types[id] = (TileType){.texture = texture, .layer = layer};
+  BR_LOG_TRACE("Tile type %d uses a %dx%d sheet on collision layer %d", id,
+               sheet_size.x, sheet_size.y, layer);
+}
+
+// Tiles at the border count as connected to what is outside the grid, so that
+// they look like they continue off screen.
+static bool is_connected(const TileGrid *grid, TileId id, int x, int y) {
+  if (x < 0 || x >= grid->size.x || y < 0 || y >= grid->size.y)
+    return true;
+  return tile_grid_get_tile(grid, x, y) == id;
+}
+
+// Column of a sheet laid out as: alone, left end, middle, right end. Rows are
+// the same from top to bottom.
+static int find_edge_cell(bool connected_before, bool connected_after) {
+  if (connected_before && connected_after)
+    return 2;
+  if (connected_after)
+    return 1;
+  if (connected_before)
+    return 3;
+  return 0;
+}
+
+static BrVec2 find_ground_cell(const TileGrid *grid, int x, int y) {
+  return (BrVec2){find_edge_cell(is_connected(grid, TILE_GROUND, x - 1, y),
+                                 is_connected(grid, TILE_GROUND, x + 1, y)),
+                  find_edge_cell(is_connected(grid, TILE_GROUND, x, y - 1),
+                                 is_connected(grid, TILE_GROUND, x, y + 1))};
+}
+
+// One column per frame. The first row is the surface, the second is below it.
+static BrVec2 find_lava_cell(const TileGrid *grid, int x, int y, int frame) {
+  if (is_connected(grid, TILE_DEATHZONE, x, y - 1))
+    return (BrVec2){frame, 1};
+  return (BrVec2){frame, 0};
 }
 
 bool tile_grid_load(TileGrid *grid, const char *const *rows, int row_count,
@@ -50,9 +89,10 @@ bool tile_grid_load(TileGrid *grid, const char *const *rows, int row_count,
     BR_LOG_TRACE("Loaded tile row %d: %s", y, rows[y]);
   }
 
-  set_type(grid, TILE_GROUND, assets->textures.ground_texture, LAYER_TERRAIN);
-  set_type(grid, TILE_DEATHZONE, assets->textures.deathzone_texture,
-           LAYER_DEATHZONE);
+  set_type(grid, TILE_GROUND, assets->textures.ground_texture, (BrVec2){4, 4},
+           LAYER_TERRAIN);
+  set_type(grid, TILE_DEATHZONE, assets->textures.lava_texture,
+           (BrVec2){TILE_ANIMATION_FRAMES, 2}, LAYER_DEATHZONE);
 
   BR_LOG_DEBUG("Loaded tile grid");
   return true;
@@ -74,4 +114,29 @@ TileId tile_grid_get_tile(const TileGrid *grid, int x, int y) {
 
 const TileType *tile_grid_get_type(const TileGrid *grid, int x, int y) {
   return &grid->types[tile_grid_get_tile(grid, x, y)];
+}
+
+BrTextureRegion tile_grid_get_region(const TileGrid *grid, int x, int y,
+                                     int frame) {
+  assert(frame >= 0 && frame < TILE_ANIMATION_FRAMES);
+  const TileType *type = tile_grid_get_type(grid, x, y);
+  assert(type->texture);
+
+  BrVec2 cell = {0, 0};
+  switch (tile_grid_get_tile(grid, x, y)) {
+  case TILE_GROUND:
+    cell = find_ground_cell(grid, x, y);
+    break;
+  case TILE_DEATHZONE:
+    cell = find_lava_cell(grid, x, y, frame);
+    break;
+  case TILE_EMPTY:
+  case TILE_COUNT:
+    // Ruled out by the assert above, neither has a texture.
+    break;
+  }
+
+  return (BrTextureRegion){.texture = type->texture,
+                           .position = {cell.x * TILE_SIZE, cell.y * TILE_SIZE},
+                           .size = {TILE_SIZE, TILE_SIZE}};
 }

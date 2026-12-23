@@ -2,17 +2,17 @@
 #include "constants.h"
 #include "systems.h"
 
-static void draw_tile_grid(const TileGrid *grid, BrVec2 origin,
+static void draw_tile_grid(const TileGrid *grid, int frame, BrVec2 origin,
                            BrRenderer *renderer) {
   for (int y = 0; y < grid->size.y; y++) {
     for (int x = 0; x < grid->size.x; x++) {
-      const TileType *type = tile_grid_get_type(grid, x, y);
-      if (!type->texture)
+      if (!tile_grid_get_type(grid, x, y)->texture)
         continue;
 
       BrVec2 position = {origin.x + x * TILE_SIZE, origin.y + y * TILE_SIZE};
-      br_renderer_draw_texture(renderer, RENDER_LAYER_TERRAIN, position,
-                               type->texture, false);
+      br_renderer_draw_texture_region(renderer, RENDER_LAYER_TERRAIN, position,
+                                      tile_grid_get_region(grid, x, y, frame),
+                                      false);
     }
   }
 }
@@ -32,7 +32,8 @@ void system_render(BrRegistry *registry, BrRenderer *renderer) {
     assert(t->grid);
     assert(p);
 
-    draw_tile_grid(t->grid, (BrVec2){(int)p->x, (int)p->y}, renderer);
+    draw_tile_grid(t->grid, t->current_frame, (BrVec2){(int)p->x, (int)p->y},
+                   renderer);
   }
 
   query = br_query_begin(registry, SYSTEM_RENDER);

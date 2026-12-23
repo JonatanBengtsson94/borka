@@ -8,7 +8,7 @@
 typedef struct {
   BrTexture *player_texture;
   BrTexture *ground_texture;
-  BrTexture *deathzone_texture;
+  BrTexture *lava_texture;
 } Textures;
 
 typedef struct {

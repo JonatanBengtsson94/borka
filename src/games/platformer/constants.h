@@ -9,6 +9,10 @@
 
 #define TILE_SIZE 16
 
+// Tile animations
+#define TILE_ANIMATION_FRAMES 8
+#define TILE_ANIMATION_FRAME_TIME 0.15f
+
 // Player size
 #define PLAYER_WIDTH 16
 #define PLAYER_HEIGHT 32

@@ -9,3 +9,4 @@
 - [x] Tilemap
 - [x] Jumping
 - [x] Main menu
+- [x] Ground and lava tiles

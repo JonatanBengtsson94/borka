@@ -10,6 +10,7 @@ BrSystemId SYSTEM_GRAVITY = BR_INVALID_SYSTEM_ID;
 BrSystemId SYSTEM_COLLISION_DETECTION = BR_INVALID_SYSTEM_ID;
 BrSystemId SYSTEM_COLLISION_TILEMAP = BR_INVALID_SYSTEM_ID;
 BrSystemId SYSTEM_ANIMATION = BR_INVALID_SYSTEM_ID;
+BrSystemId SYSTEM_ANIMATION_TILEMAP = BR_INVALID_SYSTEM_ID;
 BrSystemId SYSTEM_ANIMATION_SELECT = BR_INVALID_SYSTEM_ID;
 
 bool systems_register(BrRegistry *registry) {
@@ -51,6 +52,8 @@ bool systems_register(BrRegistry *registry) {
       br_system_register(registry, COMPONENT_TILEMAP, tilemap_required, 2);
   SYSTEM_ANIMATION =
       br_system_register(registry, COMPONENT_ANIMATOR, animation_required, 2);
+  SYSTEM_ANIMATION_TILEMAP =
+      br_system_register(registry, COMPONENT_TILEMAP, tilemap_required, 2);
   SYSTEM_ANIMATION_SELECT = br_system_register(
       registry, COMPONENT_FACING, animation_select_required, 5);
 
@@ -58,7 +61,8 @@ bool systems_register(BrRegistry *registry) {
                       SYSTEM_INPUT,   SYSTEM_PLAYER_ACTIONS,
                       SYSTEM_GRAVITY, SYSTEM_COLLISION_DETECTION,
                       SYSTEM_ANIMATION, SYSTEM_ANIMATION_SELECT,
-                      SYSTEM_RENDER_TILEMAP, SYSTEM_COLLISION_TILEMAP};
+                      SYSTEM_RENDER_TILEMAP, SYSTEM_COLLISION_TILEMAP,
+                      SYSTEM_ANIMATION_TILEMAP};
 
   size_t length = sizeof(ids) / sizeof(BrSystemId);
   for (size_t i = 0; i < length; i++) {

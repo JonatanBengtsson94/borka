@@ -11,9 +11,9 @@ void assets_destroy(Assets *assets) {
     br_texture_destroy(assets->textures.ground_texture);
     assets->textures.ground_texture = NULL;
   }
-  if (assets->textures.deathzone_texture) {
-    br_texture_destroy(assets->textures.deathzone_texture);
-    assets->textures.deathzone_texture = NULL;
+  if (assets->textures.lava_texture) {
+    br_texture_destroy(assets->textures.lava_texture);
+    assets->textures.lava_texture = NULL;
   }
   if (assets->font.font_atlas) {
     br_texture_destroy(assets->font.font_atlas);
@@ -66,20 +66,19 @@ bool assets_load(Assets *assets) {
   BR_LOG_TRACE("Set up player animations");
 
   assets->textures.ground_texture =
-      br_texture_create("assets/textures/ground_placeholder.png");
+      br_texture_create("assets/textures/ground.png");
   if (!assets->textures.ground_texture) {
     BR_LOG_ERROR("Failed to load ground texture");
     goto error;
   }
   BR_LOG_TRACE("Loaded ground texture");
 
-  assets->textures.deathzone_texture =
-      br_texture_create("assets/textures/deathzone_placeholder.png");
-  if (!assets->textures.deathzone_texture) {
-    BR_LOG_ERROR("Failed to load deathzone texture");
+  assets->textures.lava_texture = br_texture_create("assets/textures/lava.png");
+  if (!assets->textures.lava_texture) {
+    BR_LOG_ERROR("Failed to load lava texture");
     goto error;
   }
-  BR_LOG_TRACE("Loaded deathzone texture");
+  BR_LOG_TRACE("Loaded lava texture");
 
   BrTexture *font_atlas = br_texture_create("assets/fonts/font_atlas.png");
   if (!font_atlas) {
