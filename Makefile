@@ -116,7 +116,7 @@ $(OUT): $(OBJ)
 
 copy_assets:
 	@mkdir -p $(OUT_DIR)/assets
-	@cp -r assets/$(GAME)/* $(OUT_DIR)/assets/
+	@if [ -d assets/$(GAME) ]; then cp -r assets/$(GAME)/. $(OUT_DIR)/assets/; fi
 
 run: $(OUT) copy_assets
 	cd $(OUT_DIR) && ./$(GAME_OUT)
