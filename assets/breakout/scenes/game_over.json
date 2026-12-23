@@ -1,0 +1,10 @@
+{
+  "entities": [
+    { "type": "background", "x": 0, "y": 0 },
+    { "type": "menu_music" },
+    { "type": "result", "x": 160, "y": 60 },
+    { "type": "score", "x": 160, "y": 80 },
+    { "type": "highscore", "x": 160, "y": 92 },
+    { "type": "replay_prompt", "x": 160, "y": 110 }
+  ]
+}

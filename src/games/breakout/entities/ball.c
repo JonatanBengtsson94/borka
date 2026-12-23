@@ -2,15 +2,18 @@
 #include "constants.h"
 #include "entities.h"
 
-void create_ball(GameState *game) {
+bool ball_create(GameState *game, BrVec2 position) {
   assert(game);
   BrRegistry *registry = game->app->registry;
   BrTexture *texture = game->textures.ball;
   const BrTextureRegion *trail = game->textures.trail;
 
   BrEntity ball = br_entity_create(registry);
+  if (ball == BR_INVALID_ENTITY)
+    return false;
+
+  Position ball_pos = {position.x, position.y};
   Velocity ball_vel = {0, BALL_SPEED};
-  Position ball_pos = {GAME_WIDTH / 2, GAME_HEIGHT / 2};
 
   // Every point starts at the ball's center, so the segments sit hidden
   // behind the ball until it has moved.
@@ -23,6 +26,9 @@ void create_ball(GameState *game) {
 
   for (int i = 0; i < TRAIL_LENGTH; i++) {
     BrEntity segment = br_entity_create(registry);
+    if (segment == BR_INVALID_ENTITY)
+      return false;
+
     Renderable segment_sprite = {.type = RENDERABLE_TEXTURE_REGION,
                                  .layer = RENDER_LAYER_BEHIND,
                                  .region.region = trail[i]};
@@ -55,4 +61,5 @@ void create_ball(GameState *game) {
   br_component_add(registry, ball, COMPONENT_COLLIDER, &ball_col);
   br_component_add(registry, ball, COMPONENT_TRAIL, &ball_trail);
   br_component_add(registry, ball, COMPONENT_ANIMATOR, &ball_squash);
+  return true;
 }

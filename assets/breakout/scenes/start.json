@@ -1,0 +1,7 @@
+{
+  "entities": [
+    { "type": "background", "x": 0, "y": 0 },
+    { "type": "menu_music" },
+    { "type": "start_prompt", "x": 159, "y": 90 }
+  ]
+}

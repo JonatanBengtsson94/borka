@@ -176,7 +176,11 @@ bool game_init(GameState *game) {
   game->is_paused = false;
   game->enemies_alive = 0;
 
-  scene_load(game, SCENE_START);
+  scenes_register(game);
+  if (!br_scene_manager_load(game->app->scene_manager, SCENE_START)) {
+    BR_LOG_ERROR("Failed to load start scene");
+    goto error;
+  }
 
   return true;
 
@@ -215,6 +219,10 @@ void game_shutdown(GameState *game) {
 }
 
 void game_handle_event(GameState *game, BrEvent event) {
+  if (event.type == BR_EVENT_SCENE_LOADED) {
+    scene_create(game, event.data.scene);
+    return;
+  }
   if (event.type != BR_EVENT_KEY_PRESSED &&
       event.type != BR_EVENT_KEY_RELEASED)
     return;
@@ -223,11 +231,10 @@ void game_handle_event(GameState *game, BrEvent event) {
   // run ended does not skip the game over screen. The key is not forwarded
   // either, or starting with space would pause the new level. Presses are
   // ignored until the menu shows its prompt, see scene_update().
-  bool in_menu = game->scene.id == SCENE_START ||
-                 game->scene.id == SCENE_GAME_OVER;
-  if (in_menu) {
-    if (event.type == BR_EVENT_KEY_PRESSED && game->scene.input_ready)
-      scene_load(game, SCENE_LEVEL_01);
+  if (game->scene.prompt) {
+    if (event.type == BR_EVENT_KEY_PRESSED && game->scene.input_ready &&
+        !br_scene_manager_load(game->app->scene_manager, SCENE_LEVEL_01))
+      BR_LOG_ERROR("Failed to start level 1");
     return;
   }
 
@@ -239,8 +246,12 @@ void game_update(GameState *game, double delta_time) {
   camera_update(&game->camera, delta_time);
   if (game->is_paused)
     return;
-  if (game->game_over && game->scene.id == SCENE_LEVEL_01) {
-    scene_load(game, SCENE_GAME_OVER);
+  if (game->game_over) {
+    // The level has ended, so there is no scene to fall back on.
+    if (!br_scene_manager_load(game->app->scene_manager, SCENE_GAME_OVER)) {
+      BR_LOG_ERROR("Failed to load game over scene");
+      game->app->should_shutdown = true;
+    }
     return;
   }
   system_player_movement(game->app->registry);
@@ -249,6 +260,5 @@ void game_update(GameState *game, double delta_time) {
   system_collision_handling(game);
   system_animation(game->app->registry, delta_time);
   system_trail(game->app->registry);
-  system_render(game->app->registry, game->app->renderer, &game->scene,
-                &game->camera);
+  system_render(game->app->registry, game->app->renderer, &game->camera);
 }

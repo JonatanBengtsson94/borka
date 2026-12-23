@@ -2,77 +2,149 @@
 #include "constants.h"
 #include "entities/entities.h"
 #include <stdio.h>
+#include <string.h>
 
-static void destroy_scene(BrRegistry *reg) {
-  assert(reg);
-  for (int i = 0; i < MAX_ENTITIES; i++) {
-    if (br_entity_is_alive(reg, i))
-      br_entity_destroy(reg, i);
-  }
+typedef enum {
+  ENTITY_BACKGROUND,
+  ENTITY_PADDLE,
+  ENTITY_BALL,
+  ENTITY_WALLS,
+  ENTITY_BRICK_RED,
+  ENTITY_BRICK_GREEN,
+  ENTITY_BRICK_BLUE,
+  ENTITY_MENU_MUSIC,
+  ENTITY_GAMEPLAY_MUSIC,
+  ENTITY_START_PROMPT,
+  ENTITY_REPLAY_PROMPT,
+  ENTITY_RESULT,
+  ENTITY_SCORE,
+  ENTITY_HIGHSCORE,
+} EntityType;
+
+static const char *const ENTITY_NAMES[] = {
+    [ENTITY_BACKGROUND] = "background",
+    [ENTITY_PADDLE] = "paddle",
+    [ENTITY_BALL] = "ball",
+    [ENTITY_WALLS] = "walls",
+    [ENTITY_BRICK_RED] = "brick_red",
+    [ENTITY_BRICK_GREEN] = "brick_green",
+    [ENTITY_BRICK_BLUE] = "brick_blue",
+    [ENTITY_MENU_MUSIC] = "menu_music",
+    [ENTITY_GAMEPLAY_MUSIC] = "gameplay_music",
+    [ENTITY_START_PROMPT] = "start_prompt",
+    [ENTITY_REPLAY_PROMPT] = "replay_prompt",
+    [ENTITY_RESULT] = "result",
+    [ENTITY_SCORE] = "score",
+    [ENTITY_HIGHSCORE] = "highscore",
+};
+
+void scenes_register(GameState *game) {
+  assert(game);
+  assert(game->app);
+  BrSceneSetup setup = {
+      .entity_names = ENTITY_NAMES,
+      .entity_type_count = sizeof(ENTITY_NAMES) / sizeof(ENTITY_NAMES[0]),
+  };
+  br_scene_manager_setup(game->app->scene_manager, &setup);
 }
 
-// Only the outgoing scene's track can be looping, so stopping it is enough to
-// keep tracks from stacking. A track shared by both scenes keeps playing
-// instead of restarting.
-static void switch_music(BrSound *current, BrSound *next) {
+// A track shared by both scenes keeps playing instead of restarting.
+static bool switch_music(GameState *game, BrSound *next) {
+  BrSound *current = game->scene.music;
   if (current == next)
-    return;
+    return true;
   if (current)
     br_sound_stop(current);
-  if (next)
-    br_sound_play_looping(next, MUSIC_VOLUME);
+  br_sound_play_looping(next, MUSIC_VOLUME);
+  game->scene.music = next;
+  return true;
 }
 
-void scene_load(GameState *game, SceneId id) {
-  assert(game);
-  BrRegistry *registry = game->app->registry;
-  destroy_scene(registry);
+static bool set_prompt(GameState *game, char *text, BrVec2 position) {
+  game->scene.prompt = text;
+  game->scene.prompt_position = position;
+  return true;
+}
 
-  Scene next = {.id = id};
+static bool create_result(GameState *game, BrVec2 position) {
+  char *text = "GAME OVER";
+  if (game->won)
+    text = "YOU WIN";
+  return text_create(game, text, position);
+}
 
-  switch (id) {
-  case SCENE_NONE:
-    break;
+static bool create_score(GameState *game, BrVec2 position) {
+  snprintf(game->score_text, sizeof(game->score_text), "SCORE %d", game->score);
+  return text_create(game, game->score_text, position);
+}
 
-  case SCENE_START:
-    BR_LOG_DEBUG("Loading start scene");
-    next.background = game->textures.background;
-    next.music = game->music.menu;
-    break;
+static bool create_highscore(GameState *game, BrVec2 position) {
+  snprintf(game->highscore_text, sizeof(game->highscore_text), "BEST %d",
+           game->highscore);
+  return text_create(game, game->highscore_text, position);
+}
 
-  case SCENE_LEVEL_01:
-    BR_LOG_DEBUG("Loading level 1 scene");
-    game->enemies_alive = 0;
+static bool create_entity(GameState *game, EntityType type, BrVec2 position) {
+  switch (type) {
+  case ENTITY_BACKGROUND:
+    return background_create(game, position);
+  case ENTITY_PADDLE:
+    return paddle_create(game, position);
+  case ENTITY_BALL:
+    return ball_create(game, position);
+  case ENTITY_WALLS:
+    return walls_create(game);
+  case ENTITY_BRICK_RED:
+    return brick_create(game, BRICK_RED, position);
+  case ENTITY_BRICK_GREEN:
+    return brick_create(game, BRICK_GREEN, position);
+  case ENTITY_BRICK_BLUE:
+    return brick_create(game, BRICK_BLUE, position);
+  case ENTITY_MENU_MUSIC:
+    return switch_music(game, game->music.menu);
+  case ENTITY_GAMEPLAY_MUSIC:
+    return switch_music(game, game->music.gameplay);
+  case ENTITY_START_PROMPT:
+    return set_prompt(game, "PRESS ANY KEY TO START", position);
+  case ENTITY_REPLAY_PROMPT:
+    return set_prompt(game, "PRESS ANY KEY TO PLAY AGAIN", position);
+  case ENTITY_RESULT:
+    return create_result(game, position);
+  case ENTITY_SCORE:
+    return create_score(game, position);
+  case ENTITY_HIGHSCORE:
+    return create_highscore(game, position);
+  }
+  return false;
+}
+
+static void reset_game(GameState *game, const char *scene_name) {
+  if (game->score > game->highscore)
+    game->highscore = game->score;
+  // The game over scene shows how the last level went.
+  if (strcmp(scene_name, SCENE_GAME_OVER) != 0) {
     game->score = 0;
     game->won = false;
-    create_paddle(game);
-    create_ball(game);
-    create_walls(registry);
-    create_bricks(game);
-    next.background = game->textures.background;
-    next.music = game->music.gameplay;
-    game->game_over = false;
-    break;
-
-  case SCENE_GAME_OVER:
-    BR_LOG_DEBUG("Loading game over scene");
-    if (game->score > game->highscore)
-      game->highscore = game->score;
-    snprintf(game->score_text, sizeof(game->score_text), "SCORE %d",
-             game->score);
-    snprintf(game->highscore_text, sizeof(game->highscore_text), "BEST %d",
-             game->highscore);
-    create_game_over(registry, &game->font,
-                     game->won ? "YOU WIN" : "GAME OVER", game->score_text,
-                     game->highscore_text);
-    next.background = game->textures.background;
-    next.music = game->music.menu;
-    break;
   }
-
-  switch_music(game->scene.music, next.music);
-  game->scene = next;
+  game->game_over = false;
+  game->is_paused = false;
+  game->enemies_alive = 0;
   game->camera = (Camera){0}; // A new scene starts without any shake.
+  // The music plays on until the scene's own replaces it.
+  game->scene = (Scene){.music = game->scene.music};
+}
+
+void scene_create(GameState *game, const BrScene *scene) {
+  assert(game);
+  assert(scene);
+
+  reset_game(game, scene->name);
+  for (int i = 0; i < scene->entity_count; i++) {
+    BrSceneEntity entity = scene->entities[i];
+    if (!create_entity(game, entity.type, entity.position))
+      BR_LOG_ERROR("Failed to create %s", ENTITY_NAMES[entity.type]);
+  }
+  BR_LOG_DEBUG("Created scene \"%s\"", scene->name);
 }
 
 // Menus only show their prompt, and only accept a key press, once
@@ -83,22 +155,11 @@ void scene_update(GameState *game, double delta_time) {
   Scene *scene = &game->scene;
   scene->elapsed += delta_time;
 
-  if (scene->input_ready || scene->elapsed < MENU_INPUT_DELAY)
+  if (!scene->prompt || scene->input_ready || scene->elapsed < MENU_INPUT_DELAY)
     return;
 
-  switch (scene->id) {
-  case SCENE_NONE:
-  case SCENE_LEVEL_01:
-    break;
-
-  case SCENE_START:
-    create_main_menu(game->app->registry, &game->font);
-    scene->input_ready = true;
-    break;
-
-  case SCENE_GAME_OVER:
-    create_game_over_prompt(game->app->registry, &game->font);
-    scene->input_ready = true;
-    break;
-  }
+  BR_LOG_DEBUG("Showing menu prompt \"%s\"", scene->prompt);
+  if (!text_create(game, scene->prompt, scene->prompt_position))
+    BR_LOG_ERROR("Failed to create menu prompt");
+  scene->input_ready = true;
 }

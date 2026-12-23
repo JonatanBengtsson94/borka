@@ -2,14 +2,17 @@
 #include "constants.h"
 #include "entities.h"
 
-void create_paddle(GameState *game) {
+bool paddle_create(GameState *game, BrVec2 position) {
   assert(game);
   BrRegistry *registry = game->app->registry;
   BrTexture *texture = game->textures.paddle;
 
   BrEntity paddle = br_entity_create(registry);
+  if (paddle == BR_INVALID_ENTITY)
+    return false;
+
+  Position paddle_pos = {position.x, position.y};
   Velocity paddle_vel = {0, 0};
-  Position paddle_pos = {GAME_WIDTH / 2, GAME_HEIGHT - 10};
   // A region, as the recoil animation sets the sprite through its frames.
   Renderable paddle_sprite = {
       .type = RENDERABLE_TEXTURE_REGION,
@@ -37,4 +40,5 @@ void create_paddle(GameState *game) {
                    &paddle_movement_conf);
   br_component_add(registry, paddle, COMPONENT_COLLIDER, &paddle_col);
   br_component_add(registry, paddle, COMPONENT_ANIMATOR, &paddle_recoil);
+  return true;
 }

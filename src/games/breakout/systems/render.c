@@ -2,10 +2,9 @@
 #include "systems.h"
 
 void system_render(BrRegistry *registry, BrRenderer *renderer,
-                   const Scene *scene, const Camera *camera) {
+                   const Camera *camera) {
   assert(registry);
   assert(renderer);
-  assert(scene);
   assert(camera);
 
   // The camera moves the world. The background stays put, since moving it
@@ -14,9 +13,6 @@ void system_render(BrRegistry *registry, BrRenderer *renderer,
   br_renderer_set_layer_offset(renderer, RENDER_LAYER_WORLD, camera->offset);
 
   br_renderer_clear(renderer, 0xFF000000);
-  if (scene->background)
-    br_renderer_draw_texture(renderer, RENDER_LAYER_BACKGROUND, (BrVec2){0, 0},
-                             scene->background, false);
 
   BrQuery *query = br_query_begin(registry, SYSTEM_RENDER);
   while (br_query_next(query)) {
