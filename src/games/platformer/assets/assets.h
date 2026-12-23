@@ -9,6 +9,9 @@ typedef struct {
   BrTexture *player_texture;
   BrTexture *ground_texture;
   BrTexture *lava_texture;
+  BrTexture *cave_background_texture;
+  BrTexture *menu_background_texture;
+  BrTexture *menu_splash_texture;
 } Textures;
 
 typedef struct {

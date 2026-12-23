@@ -45,14 +45,20 @@ bool scene_load(Game *game, SceneId scene) {
     break;
 
   case SCENE_MAIN_MENU:
-    if (main_menu_create(game->app->registry, &game->assets) ==
-        BR_INVALID_ENTITY) {
+    if (!main_menu_create(game->app->registry, &game->assets)) {
       BR_LOG_ERROR("Failed to create main menu");
       goto error;
     }
     break;
 
   case SCENE_SANDBOX:
+    if (background_create(game->app->registry,
+                          game->assets.textures.cave_background_texture) ==
+        BR_INVALID_ENTITY) {
+      BR_LOG_ERROR("Failed to create sandbox background");
+      goto error;
+    }
+
     if (player_create(game->app->registry, &game->assets) ==
         BR_INVALID_ENTITY) {
       BR_LOG_ERROR("Failed to create player");

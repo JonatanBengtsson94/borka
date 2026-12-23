@@ -15,6 +15,18 @@ void assets_destroy(Assets *assets) {
     br_texture_destroy(assets->textures.lava_texture);
     assets->textures.lava_texture = NULL;
   }
+  if (assets->textures.cave_background_texture) {
+    br_texture_destroy(assets->textures.cave_background_texture);
+    assets->textures.cave_background_texture = NULL;
+  }
+  if (assets->textures.menu_background_texture) {
+    br_texture_destroy(assets->textures.menu_background_texture);
+    assets->textures.menu_background_texture = NULL;
+  }
+  if (assets->textures.menu_splash_texture) {
+    br_texture_destroy(assets->textures.menu_splash_texture);
+    assets->textures.menu_splash_texture = NULL;
+  }
   if (assets->font.font_atlas) {
     br_texture_destroy(assets->font.font_atlas);
     assets->font.font_atlas = NULL;
@@ -79,6 +91,30 @@ bool assets_load(Assets *assets) {
     goto error;
   }
   BR_LOG_TRACE("Loaded lava texture");
+
+  assets->textures.cave_background_texture =
+      br_texture_create("assets/textures/cave_background.png");
+  if (!assets->textures.cave_background_texture) {
+    BR_LOG_ERROR("Failed to load cave background texture");
+    goto error;
+  }
+  BR_LOG_TRACE("Loaded cave background texture");
+
+  assets->textures.menu_background_texture =
+      br_texture_create("assets/textures/menu_background.png");
+  if (!assets->textures.menu_background_texture) {
+    BR_LOG_ERROR("Failed to load menu background texture");
+    goto error;
+  }
+  BR_LOG_TRACE("Loaded menu background texture");
+
+  assets->textures.menu_splash_texture =
+      br_texture_create("assets/textures/menu_splash.png");
+  if (!assets->textures.menu_splash_texture) {
+    BR_LOG_ERROR("Failed to load menu splash texture");
+    goto error;
+  }
+  BR_LOG_TRACE("Loaded menu splash texture");
 
   BrTexture *font_atlas = br_texture_create("assets/fonts/font_atlas.png");
   if (!font_atlas) {
