@@ -24,8 +24,8 @@
 
 ### Windows
 
-Not usable yet. Only logging is implemented; the window, renderer and audio
-backends are stubs.
+Not usable yet. Only logging is implemented; the window, renderer, audio and
+console input backends are stubs.
 
 ## Local Development
 
@@ -87,6 +87,14 @@ that verify your build environment:
 | `RENDER_BACKEND` | `software` | `software` |
 | `AUDIO_FORMATS` | space separated list of `wav`, `flac` | `flac` |
 
+What each `BUILD` changes:
+
+| `BUILD` | Lowest log level | Asserts | Compiled with |
+|---|---|---|---|
+| `debug` | debug | on | debug symbols |
+| `trace` | trace | on | debug symbols |
+| `release` | warning | off | `-O3` and link-time optimization, symbols stripped |
+
 Only the audio formats listed in `AUDIO_FORMATS` are compiled in, so a game
 that ships `.flac` assets links no `.wav` decoding code and vice versa. Set it
 per game in `src/games/<game>.mk` to override the default.
@@ -98,14 +106,37 @@ per game in `src/games/<game>.mk` to override the default.
 | `make` / `make all` | Build the selected `GAME` |
 | `make run` | Build (if needed) and run the selected `GAME` |
 | `make valgrind` | Build and run under Valgrind with leak-check enabled, using the suppressions in `valgrind.supp` |
-| `make clean` | Remove build output for the current `BUILD` type |
+| `make clean` | Remove build output for the current `BUILD` type, for every game |
 | `make clean-all` | Remove all build output |
 
 ### Logs
 
-Logs are printed to the terminal and written to `bin/<BUILD>/logs/`. Every
-session starts a new file, and the five previous ones are kept as `.log.1`
-(newest) to `.log.5`.
+Logs are printed to the terminal and written to `bin/<BUILD>/logs/`. A new
+file is started every session, and whenever the current one passes 100 MB. The
+five previous files are kept as `.log.1` (newest) to `.log.5`.
+
+### Console
+
+Games that use the console read commands from the terminal they were started
+from. Type a command and press enter while the game runs:
+
+| Command | Description |
+|---|---|
+| `help` | List every command, including the game's own |
+| `var list` | Show every variable |
+| `var <name>` | Show a variable |
+| `var <name>=<value>` | Set a variable, without spaces around the `=` |
+| `var <name> reset` | Restore a variable to its default |
+
+Variables are whole numbers with a minimum and maximum, and values outside that
+range are rejected. Changes last until the game is closed.
+
+Replies are printed as info logs, so `release` builds run commands without
+showing any reply except warnings and errors.
+
+Games add their own variables and commands with `br_console_register_int` and
+`br_console_register_command`, and have to call `br_console_poll_terminal`
+every frame. See `include/borka_console.h`.
 
 ### Audio Assets
 
@@ -166,5 +197,5 @@ glyphs.
 GAME_OUT = mygame
 GAME_SRC = $(shell find src/games/mygame -name '*.c')
 ```
-3. Add assets to `assets/mygame/`
+3. Add assets to `assets/mygame/`, if the game has any
 4. Build with `make GAME=mygame`
