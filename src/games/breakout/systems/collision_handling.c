@@ -193,17 +193,18 @@ void system_collision_handling(GameState *game) {
   while (br_query_next(query)) {
     Collision *collision =
         (Collision *)br_query_get_component(query, COMPONENT_COLLISION);
-    Collider *col_a = br_query_get_component(query, COMPONENT_COLLIDER);
     BrEntity entity_a = query->current_entity;
 
     assert(collision);
-    assert(col_a);
 
     for (uint8_t i = 0; i < collision->count; i++) {
       BrEntity entity_b = collision->colliding_entities[i];
-      Collider *col_b = br_component_get(registry, COMPONENT_COLLIDER, entity_b);
-
-      assert(col_b);
+      // Destroying a brick moves another entity's collider into its place, so
+      // these are looked up for every hit, and not used after handling one.
+      Collider *col_a =
+          br_component_get(registry, COMPONENT_COLLIDER, entity_a);
+      Collider *col_b =
+          br_component_get(registry, COMPONENT_COLLIDER, entity_b);
 
       if (col_a->layer == LAYER_PADDLE && col_b->layer == LAYER_BALL) {
         BR_LOG_TRACE("Paddle hit ball");
@@ -211,24 +212,18 @@ void system_collision_handling(GameState *game) {
         squash_ball(game, entity_b, BOUNCE_VERTICAL);
         recoil_paddle(registry, entity_a);
         br_sound_play_at_volume(game->sfx.paddle_hit, SFX_VOLUME);
-      }
-
-      if (col_a->layer == LAYER_BALL && col_b->layer == LAYER_WALL) {
+      } else if (col_a->layer == LAYER_BALL && col_b->layer == LAYER_WALL) {
         BR_LOG_TRACE("Ball hit wall");
         squash_ball(game, entity_a,
                     bounce_ball(registry, entity_a, entity_b, col_a, col_b));
         br_sound_play_at_volume(game->sfx.wall_hit, SFX_VOLUME);
-      }
-
-      if (col_a->layer == LAYER_BALL && col_b->layer == LAYER_BRICK) {
+      } else if (col_a->layer == LAYER_BALL && col_b->layer == LAYER_BRICK) {
         BR_LOG_TRACE("Ball hit brick");
         squash_ball(game, entity_a,
                     bounce_ball(registry, entity_a, entity_b, col_a, col_b));
         brick_hit(game, entity_b);
         br_sound_play_at_volume(game->sfx.brick_hit, SFX_VOLUME);
-      }
-
-      if (col_a->layer == LAYER_BALL && col_b->layer == LAYER_FLOOR) {
+      } else if (col_a->layer == LAYER_BALL && col_b->layer == LAYER_FLOOR) {
         floor_hit(game);
       }
     }

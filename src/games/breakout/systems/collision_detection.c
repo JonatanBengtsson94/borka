@@ -38,6 +38,11 @@ void system_collision_detection(BrRegistry *registry) {
     for (int j = i + 1; j < count; ++j) {
       CollidingEntity a = colliding_entities[i];
       CollidingEntity b = colliding_entities[j];
+      // The order they were created in depends on the scene file.
+      if (a.col->layer > b.col->layer) {
+        a = colliding_entities[j];
+        b = colliding_entities[i];
+      }
       if ((a.col->mask & b.col->layer) == 0)
         continue;
       if ((b.col->mask & a.col->layer) == 0)

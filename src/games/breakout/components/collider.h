@@ -1,6 +1,9 @@
 #include "borka.h"
 #include <stdint.h>
 
+// In a collision the entity with the lowest layer holds the Collision
+// component, so the paddle holds its hits on the ball, and the ball holds all
+// others.
 typedef enum {
   LAYER_PADDLE = 1 << 0,
   LAYER_BALL = 1 << 1,
