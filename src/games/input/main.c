@@ -23,24 +23,24 @@ int main() {
   }
 
   bool should_shutdown = false;
-  BrEvent e;
+  BrWindowEvent e;
   while (!should_shutdown) {
     while (br_window_poll_events(window, &e)) {
       switch (e.type) {
-      case BR_EVENT_WINDOW_CLOSE:
+      case BR_WINDOW_EVENT_CLOSE:
         should_shutdown = true;
         break;
 
-      case BR_EVENT_WINDOW_RESIZE:
+      case BR_WINDOW_EVENT_RESIZE:
         br_renderer_resize(renderer, e.data.resize.width,
                            e.data.resize.height);
         break;
 
-      case BR_EVENT_KEY_PRESSED:
+      case BR_WINDOW_EVENT_KEY_PRESSED:
         BR_LOG_INFO("Key pressed: %d", e.data.keycode);
         break;
 
-      case BR_EVENT_KEY_RELEASED:
+      case BR_WINDOW_EVENT_KEY_RELEASED:
         BR_LOG_INFO("Key released: %d", e.data.keycode);
         break;
 

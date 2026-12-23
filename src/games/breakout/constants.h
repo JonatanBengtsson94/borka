@@ -18,8 +18,6 @@
 #define GAME_WIDTH 320
 #define GAME_HEIGHT 180
 
-#define MAX_FPS 500
-
 // Screen shake when a brick breaks: how long it lasts, how far the world
 // moves at the start (fading to nothing), and how often the offset changes.
 #define SHAKE_DURATION 0.15f

@@ -63,7 +63,7 @@ typedef bool (*BrConsoleCommandFn)(const char *arguments, void *user_data);
  * @param description What the command does, shown by "help". Must not be NULL,
  * and must outlive the console, which only borrows it.
  * @param function Function that runs the command. Must not be NULL. Called
- * from br_console_execute() and br_console_poll_terminal().
+ * from br_console_execute() and br_app_update().
  * @param user_data Passed on to function. May be NULL.
  * @return true on success, false if the console has no room for more
  * commands.
@@ -89,16 +89,5 @@ bool br_console_register_command(BrConsole *console, const char *name,
  * variable is changed, or if a registered command failed.
  */
 bool br_console_execute(BrConsole *console, const char *line);
-
-/**
- * @brief Runs lines typed in the terminal the game was started from.
- *
- * Never blocks. Call it once per frame.
- *
- * @param console Console to run the lines in. Must not be NULL.
- *
- * @note Only supported on Linux, does nothing on other platforms.
- */
-void br_console_poll_terminal(BrConsole *console);
 
 #endif // BORKA_CONSOLE_H

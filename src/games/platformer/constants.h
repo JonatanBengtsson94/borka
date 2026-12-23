@@ -1,8 +1,6 @@
 #ifndef CONSTANTS_H
 #define CONSTANTS_H
 
-#define MAX_FPS 500
-
 // Game size
 #define GAME_WIDTH 256
 #define GAME_HEIGHT 240

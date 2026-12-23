@@ -3,6 +3,7 @@
 
 #include "borka_console.h"
 #include "borka_ecs.h"
+#include "borka_event.h"
 #include "borka_render.h"
 #include "borka_window.h"
 
@@ -22,6 +23,9 @@ typedef struct BrApp {
                          running. */
   bool should_shutdown; /**< Boolean indicating wether the app should shutdown.
                          */
+  double delta_time;    /**< Seconds since the last frame. Set by
+                           br_app_update(). */
+  double frame_start;   /**< When this frame began. Only for the engine. */
 } BrApp;
 
 /**
@@ -53,5 +57,50 @@ BrApp *br_app_create(const char *title, int width, int height);
  * @param The BrApp instance to destroy. Passing NULL is safe and does nothing.
  */
 void br_app_destroy(BrApp *app);
+
+/**
+ * @brief Starts a new frame.
+ *
+ * Waits if the last frame was short, to limit the frame rate, then sets
+ * delta_time and runs what has been typed in the console. The main loop of a
+ * game is:
+ *
+ * @code
+ * while (br_app_update(app)) {
+ *   BrEvent event;
+ *   while (br_app_poll_event(app, &event))
+ *     game_handle_event(&game, event);
+ *
+ *   game_update(&game, app->delta_time);
+ * }
+ * @endcode
+ *
+ * @param app App to update. Must not be NULL.
+ * @return true if the game should go on, false if it should shut down.
+ */
+bool br_app_update(BrApp *app);
+
+/**
+ * @brief Retrieves the next event for the game.
+ *
+ * What every game needs is done before the game gets the event: closing the
+ * window sets should_shutdown, and resizing it resizes the renderer. The game
+ * can ignore the events it has no use for.
+ *
+ * To keep running when the window is closed, for example to ask about unsaved
+ * changes, set should_shutdown back to false:
+ *
+ * @code
+ * case BR_EVENT_WINDOW_CLOSE:
+ *   if (game->has_unsaved_changes)
+ *     app->should_shutdown = false;
+ *   break;
+ * @endcode
+ *
+ * @param app App to get events from. Must not be NULL.
+ * @param out_event Set to the event. Must not be NULL.
+ * @return true if there was an event, false when there are no more this frame.
+ */
+bool br_app_poll_event(BrApp *app, BrEvent *out_event);
 
 #endif // BORKA_APP_H

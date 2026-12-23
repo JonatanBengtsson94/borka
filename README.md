@@ -120,8 +120,7 @@ five previous files are kept as `.log.1` (newest) to `.log.5`.
 
 ### Console
 
-Games that use the console read commands from the terminal they were started
-from. Type a command and press enter while the game runs:
+Games with a `BrApp` read commands from the terminal they were started from. Type a command and press enter while the game runs:
 
 | Command | Description |
 |---|---|
@@ -138,8 +137,7 @@ Replies are printed as info logs, so `release` builds run commands without
 showing any reply except warnings and errors.
 
 Games add their own variables and commands with `br_console_register_int` and
-`br_console_register_command`, and have to call `br_console_poll_terminal`
-every frame. See `include/borka_console.h`.
+`br_console_register_command`. See `include/borka_console.h`.
 
 ### Audio Assets
 
@@ -200,5 +198,16 @@ glyphs.
 GAME_OUT = mygame
 GAME_SRC = $(shell find src/games/mygame -name '*.c')
 ```
-3. Add assets to `assets/mygame/`, if the game has any
-4. Build with `make GAME=mygame`
+3. Create a `BrApp` and run the main loop. The engine limits the frame rate, reads
+   the console and handles closing and resizing the window:
+```c
+while (br_app_update(app)) {
+  BrEvent event;
+  while (br_app_poll_event(app, &event))
+    game_handle_event(&game, event);
+
+  game_update(&game, app->delta_time);
+}
+```
+4. Add assets to `assets/mygame/`, if the game has any
+5. Build with `make GAME=mygame`

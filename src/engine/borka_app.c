@@ -1,11 +1,14 @@
 #include "borka_app.h"
 #include "audio/br_audio.h"
 #include "borka_log.h"
+#include "borka_time.h"
 #include "console/br_console.h"
 #include "ecs/br_registry.h"
 #include "log/br_logger.h"
 #include "render/br_renderer.h"
 #include "window/br_window.h"
+
+#define MAX_FPS 500
 
 static void app_cleanup(BrApp *app) {
   if (!app) {
@@ -80,3 +83,71 @@ error:
 }
 
 void br_app_destroy(BrApp *app) { app_cleanup(app); }
+
+static void limit_frame_rate(double frame_start) {
+  double time_left = 1.0 / MAX_FPS - (br_time_get() - frame_start);
+  if (time_left > 0)
+    br_time_sleep(time_left * 1e9);
+}
+
+bool br_app_update(BrApp *app) {
+  assert(app);
+
+  // The first frame has none before it, and shouldn't count the time it took to
+  // start the game.
+  bool is_first = app->frame_start == 0;
+  if (!is_first)
+    limit_frame_rate(app->frame_start);
+
+  double now = br_time_get();
+  app->delta_time = 0;
+  if (!is_first)
+    app->delta_time = now - app->frame_start;
+  app->frame_start = now;
+
+  br_console_poll_terminal(app->console);
+  if (app->should_shutdown)
+    BR_LOG_DEBUG("App is shutting down");
+  return !app->should_shutdown;
+}
+
+static BrEvent handle_window_event(BrApp *app, BrWindowEvent window_event) {
+  BrEvent event = {0};
+  switch (window_event.type) {
+  case BR_WINDOW_EVENT_CLOSE:
+    BR_LOG_DEBUG("Window close requested");
+    app->should_shutdown = true;
+    event.type = BR_EVENT_WINDOW_CLOSE;
+    break;
+  case BR_WINDOW_EVENT_RESIZE:
+    BR_LOG_TRACE("Window resized to %dx%d", window_event.data.resize.width,
+                 window_event.data.resize.height);
+    br_renderer_resize(app->renderer, window_event.data.resize.width,
+                       window_event.data.resize.height);
+    event.type = BR_EVENT_WINDOW_RESIZE;
+    event.data.resize.width = window_event.data.resize.width;
+    event.data.resize.height = window_event.data.resize.height;
+    break;
+  case BR_WINDOW_EVENT_KEY_PRESSED:
+    event.type = BR_EVENT_KEY_PRESSED;
+    event.data.keycode = window_event.data.keycode;
+    break;
+  case BR_WINDOW_EVENT_KEY_RELEASED:
+    event.type = BR_EVENT_KEY_RELEASED;
+    event.data.keycode = window_event.data.keycode;
+    break;
+  }
+  return event;
+}
+
+bool br_app_poll_event(BrApp *app, BrEvent *out_event) {
+  assert(app);
+  assert(out_event);
+
+  BrWindowEvent window_event;
+  if (br_window_poll_events(app->window, &window_event)) {
+    *out_event = handle_window_event(app, window_event);
+    return true;
+  }
+  return false;
+}

@@ -9,45 +9,19 @@ int main() {
   game.app = app;
 
   if (!game_init(&game)) {
+    br_app_destroy(app);
     return -1;
   }
 
-  const double target_frame = 1.0 / MAX_FPS;
-  double last = br_time_get();
-  BrEvent e;
+  while (br_app_update(app)) {
+    BrEvent event;
+    while (br_app_poll_event(app, &event))
+      game_handle_event(&game, event);
 
-  while (!app->should_shutdown) {
-    double now = br_time_get();
-    double delta_time = now - last;
-    last = now;
-
-    while (br_window_poll_events(app->window, &e)) {
-      switch (e.type) {
-      case BR_EVENT_WINDOW_CLOSE:
-        app->should_shutdown = true;
-        break;
-
-      case BR_EVENT_WINDOW_RESIZE:
-        br_renderer_resize(app->renderer, e.data.resize.width,
-                           e.data.resize.height);
-        break;
-
-      default:
-        game_handle_event(&game, e);
-        break;
-      }
-    }
-
-    game_update(&game, delta_time);
-
-    // Frame cap
-    double frame_time = br_time_get() - now;
-    if (frame_time < target_frame) {
-      int ns = (target_frame - frame_time) * 1e9;
-      br_time_sleep(ns);
-    }
+    game_update(&game, app->delta_time);
   }
 
   game_shutdown(&game);
+  br_app_destroy(app);
   return 0;
 }

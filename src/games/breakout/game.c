@@ -212,8 +212,6 @@ void game_shutdown(GameState *game) {
     br_sound_destroy(game->music.menu);
   if (game->music.gameplay)
     br_sound_destroy(game->music.gameplay);
-  if (game->app)
-    br_app_destroy(game->app);
 }
 
 void game_handle_event(GameState *game, BrEvent event) {

@@ -12,10 +12,10 @@ int main() {
   }
 
   bool should_shutdown = false;
-  BrEvent e;
+  BrWindowEvent e;
   while (!should_shutdown) {
     while (br_window_poll_events(window, &e)) {
-      if (e.type == BR_EVENT_WINDOW_CLOSE)
+      if (e.type == BR_WINDOW_EVENT_CLOSE)
         should_shutdown = true;
     }
   }

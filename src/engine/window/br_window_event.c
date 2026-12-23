@@ -1,12 +1,12 @@
 #include "pch.h"
 
-#include "br_event.h"
 #include "borka_log.h"
+#include "br_window_event.h"
 
 #define EVENT_QUEUE_SIZE 32
 
 typedef struct {
-  BrEvent events[EVENT_QUEUE_SIZE];
+  BrWindowEvent events[EVENT_QUEUE_SIZE];
   int head;
   int tail;
   int count;
@@ -14,7 +14,7 @@ typedef struct {
 
 static EventQueue event_queue;
 
-bool br_event_push(const BrEvent *event) {
+bool br_window_event_push(const BrWindowEvent *event) {
   assert(event);
 
   if (event_queue.count >= EVENT_QUEUE_SIZE) {
@@ -28,7 +28,7 @@ bool br_event_push(const BrEvent *event) {
   return true;
 }
 
-bool br_event_poll(BrEvent *out_event) {
+bool br_window_event_poll(BrWindowEvent *out_event) {
   assert(out_event);
 
   if (event_queue.count == 0) {

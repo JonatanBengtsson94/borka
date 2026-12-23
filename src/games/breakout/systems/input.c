@@ -2,6 +2,7 @@
 #include "systems.h"
 
 void system_input(GameState *game, BrEvent e) {
+  assert(e.type == BR_EVENT_KEY_PRESSED || e.type == BR_EVENT_KEY_RELEASED);
   assert(game);
   assert(game->app);
   assert(game->app->registry);

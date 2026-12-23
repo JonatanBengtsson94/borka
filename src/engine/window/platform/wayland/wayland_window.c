@@ -1,10 +1,9 @@
 #include "pch.h"
 
-#include "borka_event.h"
 #include "borka_log.h"
-#include "event/br_event.h"
 #include "wayland_window.h"
 #include "window/br_window.h"
+#include "window/br_window_event.h"
 #include "xdg-shell-client-protocol.h"
 #include <poll.h>
 #include <wayland-client-protocol.h>
@@ -42,20 +41,20 @@ static void xdg_toplevel_configure(void *data, struct xdg_toplevel *toplevel,
   window->width = width;
   window->height = height;
 
-  BrEvent e = {.type = BR_EVENT_WINDOW_RESIZE,
-               .data.resize = {.width = width, .height = height}};
+  BrWindowEvent e = {.type = BR_WINDOW_EVENT_RESIZE,
+                     .data.resize = {.width = width, .height = height}};
 
-  br_event_push(&e);
+  br_window_event_push(&e);
 }
 
 static void xdg_toplevel_close(void *data, struct xdg_toplevel *toplevel) {
   (void)toplevel;
   (void)data;
 
-  BrEvent e = {.type = BR_EVENT_WINDOW_CLOSE};
+  BrWindowEvent e = {.type = BR_WINDOW_EVENT_CLOSE};
   BR_LOG_DEBUG("Window close event registered");
 
-  br_event_push(&e);
+  br_window_event_push(&e);
 }
 
 static const struct xdg_toplevel_listener xdg_toplevel_listener = {
@@ -114,17 +113,17 @@ void keyboard_key(void *data, struct wl_keyboard *kb, uint32_t serial,
   (void)serial;
   (void)time;
 
-  BrEvent e;
+  BrWindowEvent e;
 
   if (state == WL_KEYBOARD_KEY_STATE_PRESSED) {
-    e.type = BR_EVENT_KEY_PRESSED;
+    e.type = BR_WINDOW_EVENT_KEY_PRESSED;
     e.data.keycode = key;
   } else {
-    e.type = BR_EVENT_KEY_RELEASED;
+    e.type = BR_WINDOW_EVENT_KEY_RELEASED;
     e.data.keycode = key;
   }
 
-  br_event_push(&e);
+  br_window_event_push(&e);
 }
 
 void keyboard_modifiers(void *data, struct wl_keyboard *kb, uint32_t serial,
@@ -349,7 +348,7 @@ void br_window_destroy(BrWindow *window) {
   window_cleanup(window);
 }
 
-bool br_window_poll_events(BrWindow *window, BrEvent *out_event) {
+bool br_window_poll_events(BrWindow *window, BrWindowEvent *out_event) {
   assert(window);
   assert(out_event);
   // br_window_create() fails without a display, so a live window has one.
@@ -372,5 +371,5 @@ bool br_window_poll_events(BrWindow *window, BrEvent *out_event) {
 
   wl_display_dispatch_pending(window->wl_display);
 
-  return br_event_poll(out_event);
+  return br_window_event_poll(out_event);
 }

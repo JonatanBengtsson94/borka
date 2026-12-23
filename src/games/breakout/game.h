@@ -13,7 +13,7 @@
 #define SFX_VOLUME 0.7f
 
 typedef struct {
-  BrApp *app;
+  BrApp *app; // Borrowed, main owns it.
   BrFont font;
 
   struct {
