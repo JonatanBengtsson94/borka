@@ -19,7 +19,7 @@ AUDIO_FORMATS ?= flac
 include src/games/$(GAME).mk
 
 # Output dirs
-OUT_DIR = bin/$(BUILD)
+OUT_DIR = bin/$(GAME)/$(BUILD)
 OUT = $(OUT_DIR)/$(GAME_OUT)
 
 # Precompiled header
@@ -85,8 +85,7 @@ else ifeq ($(WINDOW_BACKEND),win32)
 endif
 
 # Object files
-# Kept per game, since games can compile the engine with different flags.
-OBJ_DIR = $(OUT_DIR)/obj/$(GAME)
+OBJ_DIR = $(OUT_DIR)/obj
 OBJ = $(patsubst %.c, $(OBJ_DIR)/%.o,$(SRC))
 DEPS = $(OBJ:.o=.d)
 
@@ -94,10 +93,10 @@ DEPS = $(OBJ:.o=.d)
 # e.g. a different AUDIO_FORMATS rebuilds the objects.
 FLAGS_FILE = $(OBJ_DIR)/cflags
 
-.PHONY: all run valgrind clean clean-all copy_assets FORCE
+.PHONY: all run valgrind clean clean-all prepare_assets FORCE
 
 
-all: $(OUT) copy_assets
+all: $(OUT) prepare_assets
 
 $(PCH_GCH): $(PCH)
 	$(CC) $(CFLAGS) -x c-header $< -o $@
@@ -114,14 +113,22 @@ $(OUT): $(OBJ)
 	@mkdir -p $(OUT_DIR)
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
-copy_assets:
-	@mkdir -p $(OUT_DIR)/assets
-	@if [ -d assets/$(GAME) ]; then cp -r assets/$(GAME)/. $(OUT_DIR)/assets/; fi
+# Development builds link to the assets, so that a running game sees changes to
+# them and what it saves ends up in the source directory. Release builds get a
+# copy, so that the output directory works on its own.
+prepare_assets:
+	@mkdir -p $(OUT_DIR)
+	@rm -rf $(OUT_DIR)/assets
+ifeq ($(BUILD),release)
+	@if [ -d assets/$(GAME) ]; then cp -r assets/$(GAME) $(OUT_DIR)/assets; fi
+else
+	@if [ -d assets/$(GAME) ]; then ln -s ../../../assets/$(GAME) $(OUT_DIR)/assets; fi
+endif
 
-run: $(OUT) copy_assets
+run: $(OUT) prepare_assets
 	cd $(OUT_DIR) && ./$(GAME_OUT)
 
-valgrind: $(OUT) copy_assets
+valgrind: $(OUT) prepare_assets
 	cd $(OUT_DIR) && valgrind $(VGFLAGS) ./$(GAME_OUT)
 
 clean:

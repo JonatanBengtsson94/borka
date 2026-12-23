@@ -95,6 +95,9 @@ What each `BUILD` changes:
 | `trace` | trace | on | debug symbols |
 | `release` | warning | off | `-O3` and link-time optimization, symbols stripped |
 
+`debug` and `trace` builds read assets straight from `assets/<GAME>`, so changes
+to them don't need a rebuild. `release` builds get their own copy.
+
 Only the audio formats listed in `AUDIO_FORMATS` are compiled in, so a game
 that ships `.flac` assets links no `.wav` decoding code and vice versa. Set it
 per game in `src/games/<game>.mk` to override the default.
@@ -106,12 +109,12 @@ per game in `src/games/<game>.mk` to override the default.
 | `make` / `make all` | Build the selected `GAME` |
 | `make run` | Build (if needed) and run the selected `GAME` |
 | `make valgrind` | Build and run under Valgrind with leak-check enabled, using the suppressions in `valgrind.supp` |
-| `make clean` | Remove build output for the current `BUILD` type, for every game |
+| `make clean` | Remove build output for the selected `GAME` and `BUILD` type |
 | `make clean-all` | Remove all build output |
 
 ### Logs
 
-Logs are printed to the terminal and written to `bin/<BUILD>/logs/`. A new
+Logs are printed to the terminal and written to `bin/<GAME>/<BUILD>/logs/`. A new
 file is started every session, and whenever the current one passes 100 MB. The
 five previous files are kept as `.log.1` (newest) to `.log.5`.
 
