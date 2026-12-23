@@ -23,8 +23,9 @@ typedef struct BrApp {
                          running. */
   bool should_shutdown; /**< Boolean indicating wether the app should shutdown.
                          */
-  double delta_time;    /**< Seconds since the last frame. Set by
-                           br_app_update(). */
+  double delta_time;    /**< Seconds since the last frame, but at most 0.05, so
+                           a slow frame slows the game down instead of moving
+                           things too far at once. Set by br_app_update(). */
   double frame_start;   /**< When this frame began. Only for the engine. */
 } BrApp;
 

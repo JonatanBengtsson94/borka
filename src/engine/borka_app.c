@@ -9,6 +9,9 @@
 #include "window/br_window.h"
 
 #define MAX_FPS 500
+// Seconds. A longer step can move things so far that they end up on the other
+// side of what they should have collided with.
+#define MAX_DELTA_TIME 0.05
 
 static void app_cleanup(BrApp *app) {
   if (!app) {
@@ -103,6 +106,11 @@ bool br_app_update(BrApp *app) {
   app->delta_time = 0;
   if (!is_first)
     app->delta_time = now - app->frame_start;
+  if (app->delta_time > MAX_DELTA_TIME) {
+    BR_LOG_DEBUG("Slow frame of %.0f ms, counted as %.0f ms",
+                 app->delta_time * 1000, MAX_DELTA_TIME * 1000);
+    app->delta_time = MAX_DELTA_TIME;
+  }
   app->frame_start = now;
 
   br_console_poll_terminal(app->console);
