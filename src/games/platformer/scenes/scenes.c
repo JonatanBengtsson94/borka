@@ -1,91 +1,62 @@
 #include "scenes.h"
+#include "constants.h"
 #include "entities/entities.h"
 
-// See tile_grid_load for what each character is.
-static const char *const SANDBOX_ROWS[] = {
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "##############..",
-    "................",
-    "xxxxxxxxxxxxxxxx",
+typedef enum {
+  ENTITY_PLAYER,
+  ENTITY_CAVE_BACKGROUND,
+  ENTITY_MENU_BACKGROUND,
+  ENTITY_MENU_SPLASH,
+  ENTITY_MENU_PROMPT,
+} EntityType;
+
+static const char *const ENTITY_NAMES[] = {
+    [ENTITY_PLAYER] = "player",
+    [ENTITY_CAVE_BACKGROUND] = "cave_background",
+    [ENTITY_MENU_BACKGROUND] = "menu_background",
+    [ENTITY_MENU_SPLASH] = "menu_splash",
+    [ENTITY_MENU_PROMPT] = "menu_prompt",
 };
 
-static void unload_scene(Game *game) {
-  BR_LOG_DEBUG("Unloading scene %d", game->scene);
-  BrRegistry *registry = game->app->registry;
-  for (BrEntity entity = 0; entity < MAX_ENTITIES; entity++) {
-    if (br_entity_is_alive(registry, entity))
-      br_entity_destroy(registry, entity);
-  }
-  tile_grid_destroy(&game->tile_grid);
-  game->scene = SCENE_NONE;
-}
-
-bool scene_load(Game *game, SceneId scene) {
+void scenes_register(Game *game) {
   assert(game);
   assert(game->app);
-  assert(scene != SCENE_NONE);
+  BrSceneSetup setup = {
+      .entity_names = ENTITY_NAMES,
+      .entity_type_count = sizeof(ENTITY_NAMES) / sizeof(ENTITY_NAMES[0]),
+      .tile_types = game->assets.tile_types,
+      .tile_type_count = TILE_TYPE_COUNT,
+      .tile_size = TILE_SIZE,
+  };
+  br_scene_manager_setup(game->app->scene_manager, &setup);
+}
 
-  unload_scene(game);
-  BR_LOG_DEBUG("Loading scene %d", scene);
+static bool create_entity(Game *game, EntityType type, BrVec2 position) {
+  const Textures *textures = &game->assets.textures;
 
-  switch (scene) {
-  case SCENE_NONE:
-    // Ruled out by the assert above.
-    break;
-
-  case SCENE_MAIN_MENU:
-    if (!main_menu_create(game->app->registry, &game->assets)) {
-      BR_LOG_ERROR("Failed to create main menu");
-      goto error;
-    }
-    break;
-
-  case SCENE_SANDBOX:
-    if (background_create(game->app->registry,
-                          game->assets.textures.cave_background_texture) ==
-        BR_INVALID_ENTITY) {
-      BR_LOG_ERROR("Failed to create sandbox background");
-      goto error;
-    }
-
-    if (player_create(game->app->registry, &game->assets) ==
-        BR_INVALID_ENTITY) {
-      BR_LOG_ERROR("Failed to create player");
-      goto error;
-    }
-
-    if (!tile_grid_load(&game->tile_grid, SANDBOX_ROWS,
-                        sizeof(SANDBOX_ROWS) / sizeof(SANDBOX_ROWS[0]),
-                        &game->assets)) {
-      BR_LOG_ERROR("Failed to load sandbox tile grid");
-      goto error;
-    }
-
-    if (tilemap_create(game->app->registry, &game->tile_grid) ==
-        BR_INVALID_ENTITY) {
-      BR_LOG_ERROR("Failed to create tilemap");
-      goto error;
-    }
-    break;
+  switch (type) {
+  case ENTITY_PLAYER:
+    return player_create(game, position);
+  case ENTITY_CAVE_BACKGROUND:
+    return background_create(game, textures->cave_background_texture, position);
+  case ENTITY_MENU_BACKGROUND:
+    return background_create(game, textures->menu_background_texture, position);
+  case ENTITY_MENU_SPLASH:
+    return menu_splash_create(game, position);
+  case ENTITY_MENU_PROMPT:
+    return menu_prompt_create(game, position);
   }
-
-  game->scene = scene;
-  BR_LOG_DEBUG("Loaded scene %d", scene);
-  return true;
-
-error:
-  BR_LOG_ERROR("Failed to load scene %d", scene);
-  unload_scene(game);
   return false;
+}
+
+void scene_create(Game *game, const BrScene *scene) {
+  assert(game);
+  assert(scene);
+
+  for (int i = 0; i < scene->entity_count; i++) {
+    BrSceneEntity entity = scene->entities[i];
+    if (!create_entity(game, entity.type, entity.position))
+      BR_LOG_ERROR("Failed to create %s", ENTITY_NAMES[entity.type]);
+  }
+  BR_LOG_DEBUG("Created scene \"%s\"", scene->name);
 }

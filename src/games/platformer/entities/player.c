@@ -2,19 +2,19 @@
 #include "constants.h"
 #include "entities.h"
 
-BrEntity player_create(BrRegistry *registry, const Assets *assets) {
-  assert(registry);
-  assert(assets);
+bool player_create(Game *game, BrVec2 position) {
+  assert(game);
+  BrRegistry *registry = game->app->registry;
+
   BrEntity player = br_entity_create(registry);
   if (player == BR_INVALID_ENTITY) {
     BR_LOG_ERROR("Failed to create player entity");
-    return BR_INVALID_ENTITY;
+    return false;
   }
 
-  const Animation *animations = assets->animations.player;
+  const Animation *animations = game->assets.animations.player;
   assert(animations[ANIMATION_IDLE].first_frame.texture);
 
-  Position pos = {GAME_WIDTH / 2.0, GAME_HEIGHT / 2.0};
   Renderable ren = {
       .type = RENDERABLE_TEXTURE_REGION,
       .layer = RENDER_LAYER_WORLD,
@@ -24,6 +24,7 @@ BrEntity player_create(BrRegistry *registry, const Assets *assets) {
       .region.region = animations[ANIMATION_IDLE].first_frame,
   };
   Animator animator = {.animations = animations, .current = ANIMATION_IDLE};
+  Position pos = {position.x, position.y};
   Velocity vel = {0, 0};
   InputControlled control = {};
   Body body = {};
@@ -67,9 +68,9 @@ BrEntity player_create(BrRegistry *registry, const Assets *assets) {
   }
 
   BR_LOG_DEBUG("Created player entity at (%.1f, %.1f)", pos.x, pos.y);
-  return player;
+  return true;
 
 error:
   br_entity_destroy(registry, player);
-  return BR_INVALID_ENTITY;
+  return false;
 }

@@ -1,6 +1,8 @@
 #ifndef BORKA_EVENT_H
 #define BORKA_EVENT_H
 
+#include "borka_scene.h"
+
 /**
  * @brief Describes the type of event.
  */
@@ -12,6 +14,8 @@ typedef enum {
                              already been resized. */
   BR_EVENT_KEY_PRESSED,   /**< A key has been pressed. */
   BR_EVENT_KEY_RELEASED,  /**< A key has been released. */
+  BR_EVENT_SCENE_LOADED,  /**< The scene was switched. Every entity is gone, and
+                             the game should create those of the new scene. */
 } BrEventType;
 
 /**
@@ -32,6 +36,9 @@ typedef struct {
 
     /** Data for key events. */
     int keycode; /**< The key code associated with the event (raw evdev). */
+
+    /** Data for scene events. Valid until the next switch. */
+    const BrScene *scene;
 
   } data;
 } BrEvent;

@@ -5,6 +5,7 @@
 #include "borka_ecs.h"
 #include "borka_event.h"
 #include "borka_render.h"
+#include "borka_scene.h"
 #include "borka_window.h"
 
 /**
@@ -21,6 +22,7 @@ typedef struct BrApp {
       registry; /**< The central data store for the Enitity Component System. */
   BrConsole *console; /**< Runs commands and changes variables while
                          running. */
+  BrSceneManager *scene_manager; /**< Switches between scenes. */
   bool should_shutdown; /**< Boolean indicating wether the app should shutdown.
                          */
   double delta_time;    /**< Seconds since the last frame, but at most 0.05, so
@@ -34,7 +36,7 @@ typedef struct BrApp {
  *
  * This function initializes the application logger, creates a window, sets
  * up a renderer associated with that window and creates the registry for the
- * ECS and the console.
+ * ECS, the console and the scene manager.
  *
  * @param title The title used for the application window and the logfile dir
  * name. Must not be NULL.
@@ -52,8 +54,8 @@ BrApp *br_app_create(const char *title, int width, int height);
 /**
  * @brief Destroys a BrApp instance and releases all allocated resources.
  *
- * This function cleans up the renderer, window, console and logger subsystems
- * and frees the memory used by the BrApp structure itself.
+ * This function cleans up the renderer, window, scene manager, console and
+ * logger subsystems and frees the memory used by the BrApp structure itself.
  *
  * @param The BrApp instance to destroy. Passing NULL is safe and does nothing.
  */
@@ -85,8 +87,8 @@ bool br_app_update(BrApp *app);
  * @brief Retrieves the next event for the game.
  *
  * What every game needs is done before the game gets the event: closing the
- * window sets should_shutdown, and resizing it resizes the renderer. The game
- * can ignore the events it has no use for.
+ * window sets should_shutdown, resizing it resizes the renderer, and a loaded
+ * scene is switched to. The game can ignore the events it has no use for.
  *
  * To keep running when the window is closed, for example to ask about unsaved
  * changes, set should_shutdown back to false:
@@ -101,6 +103,9 @@ bool br_app_update(BrApp *app);
  * @param app App to get events from. Must not be NULL.
  * @param out_event Set to the event. Must not be NULL.
  * @return true if there was an event, false when there are no more this frame.
+ *
+ * @note Can destroy every entity, so it must not be called while a system goes
+ * through its query.
  */
 bool br_app_poll_event(BrApp *app, BrEvent *out_event);
 

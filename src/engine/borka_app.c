@@ -6,6 +6,7 @@
 #include "ecs/br_registry.h"
 #include "log/br_logger.h"
 #include "render/br_renderer.h"
+#include "scene/br_scene_manager.h"
 #include "window/br_window.h"
 
 #define MAX_FPS 500
@@ -26,6 +27,7 @@ static void app_cleanup(BrApp *app) {
   if (app->registry) {
     br_registry_destroy(app->registry);
   }
+  br_scene_manager_destroy(app->scene_manager);
   br_console_destroy(app->console);
   br_audio_shutdown();
   br_logger_shutdown();
@@ -63,6 +65,12 @@ BrApp *br_app_create(const char *title, int width, int height) {
   app->console = br_console_create();
   if (!app->console) {
     BR_LOG_ERROR("Failed to create console");
+    goto error;
+  }
+
+  app->scene_manager = br_scene_manager_create(app->registry, app->console);
+  if (!app->scene_manager) {
+    BR_LOG_ERROR("Failed to create scene manager");
     goto error;
   }
 
@@ -157,5 +165,11 @@ bool br_app_poll_event(BrApp *app, BrEvent *out_event) {
     *out_event = handle_window_event(app, window_event);
     return true;
   }
-  return false;
+
+  // Last, so that a scene loaded by one of the events above starts this frame.
+  const BrScene *scene = br_scene_manager_poll(app->scene_manager);
+  if (!scene)
+    return false;
+  *out_event = (BrEvent){.type = BR_EVENT_SCENE_LOADED, .data.scene = scene};
+  return true;
 }

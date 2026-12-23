@@ -21,6 +21,7 @@ typedef struct {
 typedef struct {
   Textures textures;
   Animations animations;
+  BrTileType tile_types[TILE_TYPE_COUNT];
   BrFont font;
 } Assets;
 

@@ -5,14 +5,9 @@
 #define GAME_WIDTH 256
 #define GAME_HEIGHT 240
 
-// On the dark rock at the bottom of the menu art, where the text is readable
-#define MENU_PROMPT_Y 220
-
 #define TILE_SIZE 16
-
-// Tile animations
-#define TILE_ANIMATION_FRAMES 8
-#define TILE_ANIMATION_FRAME_TIME 0.15f
+#define TILE_TYPE_COUNT 2
+#define LAVA_FRAME_TIME 0.15f
 
 // Player size
 #define PLAYER_WIDTH 16

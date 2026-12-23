@@ -1,32 +1,8 @@
 #include "components/components.h"
-#include "constants.h"
 #include "systems.h"
-
-static void animate_tilemaps(BrRegistry *registry, double delta_time) {
-  BrQuery *query = br_query_begin(registry, SYSTEM_ANIMATION_TILEMAP);
-  while (br_query_next(query)) {
-    Tilemap *t = br_query_get_component(query, COMPONENT_TILEMAP);
-    assert(t);
-
-    int previous_frame = t->current_frame;
-    t->elapsed_time += (float)delta_time;
-
-    while (t->elapsed_time >= TILE_ANIMATION_FRAME_TIME) {
-      t->elapsed_time -= TILE_ANIMATION_FRAME_TIME;
-      t->current_frame = (t->current_frame + 1) % TILE_ANIMATION_FRAMES;
-    }
-
-    if (t->current_frame != previous_frame)
-      BR_LOG_TRACE("Tilemap %u moved to animation frame %d of %d",
-                   query->current_entity, t->current_frame + 1,
-                   TILE_ANIMATION_FRAMES);
-  }
-}
 
 void system_animation(BrRegistry *registry, double delta_time) {
   assert(registry);
-
-  animate_tilemaps(registry, delta_time);
 
   BrQuery *query = br_query_begin(registry, SYSTEM_ANIMATION);
   while (br_query_next(query)) {

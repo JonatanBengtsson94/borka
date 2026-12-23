@@ -94,41 +94,46 @@ static void handle_collision(BrRegistry *registry, Collidable self,
   }
 }
 
-static uint8_t find_open_sides(const TileGrid *grid, int x, int y) {
+static uint8_t get_tile_layer(const BrTilemap *map, int x, int y) {
+  const BrTileType *type = br_tilemap_get_type(map, x, y);
+  if (!type)
+    return 0;
+  return type->layer;
+}
+
+static uint8_t find_open_sides(const BrTilemap *map, int x, int y) {
   uint8_t open_sides = 0;
-  if (tile_grid_get_type(grid, x - 1, y)->layer != LAYER_TERRAIN)
+  if (get_tile_layer(map, x - 1, y) != LAYER_TERRAIN)
     open_sides |= SIDE_LEFT;
-  if (tile_grid_get_type(grid, x + 1, y)->layer != LAYER_TERRAIN)
+  if (get_tile_layer(map, x + 1, y) != LAYER_TERRAIN)
     open_sides |= SIDE_RIGHT;
-  if (tile_grid_get_type(grid, x, y - 1)->layer != LAYER_TERRAIN)
+  if (get_tile_layer(map, x, y - 1) != LAYER_TERRAIN)
     open_sides |= SIDE_TOP;
-  if (tile_grid_get_type(grid, x, y + 1)->layer != LAYER_TERRAIN)
+  if (get_tile_layer(map, x, y + 1) != LAYER_TERRAIN)
     open_sides |= SIDE_BOTTOM;
   return open_sides;
 }
 
-static void collide_with_tile_grid(BrRegistry *registry, Collidable self,
-                                   const TileGrid *grid,
-                                   const Position *origin) {
-  float left = self.pos->x - origin->x;
-  float top = self.pos->y - origin->y;
+static void collide_with_tilemap(BrRegistry *registry, Collidable self,
+                                 const BrTilemap *map) {
+  BrVec2 size = br_tilemap_get_size(map);
 
   // Rounding towards zero can include a tile too many, which check_aabb rules
   // out.
-  int min_x = br_int_max((int)(left / TILE_SIZE), 0);
-  int min_y = br_int_max((int)(top / TILE_SIZE), 0);
-  int max_x = br_int_min((int)((left + self.col->size.x) / TILE_SIZE),
-                         grid->size.x - 1);
-  int max_y = br_int_min((int)((top + self.col->size.y) / TILE_SIZE),
-                         grid->size.y - 1);
+  int min_x = br_int_max((int)(self.pos->x / TILE_SIZE), 0);
+  int min_y = br_int_max((int)(self.pos->y / TILE_SIZE), 0);
+  int max_x = br_int_min((int)((self.pos->x + self.col->size.x) / TILE_SIZE),
+                         size.x - 1);
+  int max_y = br_int_min((int)((self.pos->y + self.col->size.y) / TILE_SIZE),
+                         size.y - 1);
 
   for (int y = min_y; y <= max_y; y++) {
     for (int x = min_x; x <= max_x; x++) {
-      uint8_t layer = tile_grid_get_type(grid, x, y)->layer;
+      uint8_t layer = get_tile_layer(map, x, y);
       if ((self.col->mask & layer) == 0)
         continue;
 
-      Position pos = {origin->x + x * TILE_SIZE, origin->y + y * TILE_SIZE};
+      Position pos = {x * TILE_SIZE, y * TILE_SIZE};
       Collider col = {.size = {TILE_SIZE, TILE_SIZE}, .layer = layer};
       if (!check_aabb(self.pos, self.col, &pos, &col))
         continue;
@@ -137,13 +142,13 @@ static void collide_with_tile_grid(BrRegistry *registry, Collidable self,
       Collidable tile = {.entity = BR_INVALID_ENTITY,
                          .pos = &pos,
                          .col = &col,
-                         .open_sides = find_open_sides(grid, x, y)};
+                         .open_sides = find_open_sides(map, x, y)};
       handle_collision(registry, self, tile);
     }
   }
 }
 
-void system_collision_detection(BrRegistry *registry) {
+void system_collision_detection(BrRegistry *registry, const BrTilemap *map) {
   assert(registry);
 
   Collidable collidables[MAX_ENTITIES];
@@ -163,17 +168,9 @@ void system_collision_detection(BrRegistry *registry) {
                                         .open_sides = SIDE_ALL};
   }
 
-  query = br_query_begin(registry, SYSTEM_COLLISION_TILEMAP);
-  while (br_query_next(query)) {
-    Tilemap *t = br_query_get_component(query, COMPONENT_TILEMAP);
-    Position *origin = br_query_get_component(query, COMPONENT_POSITION);
-
-    assert(t);
-    assert(t->grid);
-    assert(origin);
-
+  if (map) {
     for (int i = 0; i < count; ++i)
-      collide_with_tile_grid(registry, collidables[i], t->grid, origin);
+      collide_with_tilemap(registry, collidables[i], map);
   }
 
   for (int i = 0; i < count; ++i) {

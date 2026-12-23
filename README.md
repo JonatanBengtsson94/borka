@@ -8,6 +8,8 @@
 - PNG image decoding.
 - DEFLATE decompression.
 - WAV and FLAC audio decoding.
+- Scenes loaded from JSON files, and switched from the console.
+- Tile maps with animated tiles, that pick each piece from its neighbours.
 - Layered 2D rendering with per-layer offsets.
 - Entity-Component-System (ECS) architecture.
 - Bitmap font rendering with per-font character sets.
@@ -129,6 +131,8 @@ Games with a `BrApp` read commands from the terminal they were started from. Typ
 | `var <name>` | Show a variable |
 | `var <name>=<value>` | Set a variable, without spaces around the `=` |
 | `var <name> reset` | Restore a variable to its default |
+| `scene list` | Show every scene |
+| `scene <name>` | Load a scene, or restart the current one |
 
 Variables are whole numbers with a minimum and maximum, and values outside that
 range are rejected. Changes last until the game is closed.
@@ -189,6 +193,74 @@ Characters not in the charset, including space unless it is listed, are left
 blank. Text is monospace, so every character takes the same width.
 `br_font_init` fails if the charset has more characters than the atlas has
 glyphs.
+
+### Scene Assets
+
+Scenes are JSON files in `assets/<GAME>/scenes/`, with rows of tiles and a list
+of entities. Either can be left out:
+
+```json
+{
+  "tiles": [
+    "....",
+    "####"
+  ],
+  "entities": [
+    { "type": "player", "x": 16, "y": 0 }
+  ]
+}
+```
+
+Tile rows have to be equally long, `.` is an empty tile, and positions are whole
+pixels.
+
+The game tells the engine which entities and tiles there are. The place of a name
+in the list is the number the game gets back for that type:
+
+```c
+enum { ENTITY_PLAYER, ENTITY_DOOR };
+static const char *const ENTITY_NAMES[] = {"player", "door"};
+
+// Has to outlive the scene manager, so keep it with the game's textures.
+game->tile_types[0] = (BrTileType){
+    .symbol = '#', .texture = ground, .sheet = BR_TILE_SHEET_EDGES};
+
+BrSceneSetup setup = {
+    .entity_names = ENTITY_NAMES,
+    .entity_type_count = 2,
+    .tile_types = game->tile_types,
+    .tile_type_count = 1,
+    .tile_size = 16,
+};
+br_scene_manager_setup(app->scene_manager, &setup);
+```
+
+Scenes are loaded by file name, without the extension. This only reads the file.
+The switch happens with the next events, where the game gets a
+`BR_EVENT_SCENE_LOADED` and creates its own entities:
+
+```c
+br_scene_manager_load(app->scene_manager, "level_1");
+
+// In the event handling
+case BR_EVENT_SCENE_LOADED:
+  for (int i = 0; i < event.data.scene->entity_count; i++)
+    create_entity(game, event.data.scene->entities[i]);
+  break;
+```
+
+The engine creates the tiles, as a map the game gets with
+`br_scene_manager_get_tilemap` and draws with `br_tilemap_draw`. Which piece of
+the texture a tile uses depends on its neighbours, with these layouts:
+
+| Sheet | Layout |
+|---|---|
+| `BR_TILE_SHEET_EDGES` | 4x4 pieces. Columns are alone, left end, middle and right end, and rows are the same from top to bottom |
+| `BR_TILE_SHEET_SURFACE` | Two rows, the surface and what is below it, with one column per animation frame |
+
+If a scene file has a mistake in it, such as an unknown entity type or tile, the
+error is logged and the current scene keeps running. See `include/borka_scene.h`
+and `include/borka_tilemap.h`.
 
 ### Adding a new game
 

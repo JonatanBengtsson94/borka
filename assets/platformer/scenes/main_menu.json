@@ -1,0 +1,7 @@
+{
+  "entities": [
+    { "type": "menu_background", "x": 0, "y": 0 },
+    { "type": "menu_splash", "x": 36, "y": 38 },
+    { "type": "menu_prompt", "x": 19, "y": 220 }
+  ]
+}

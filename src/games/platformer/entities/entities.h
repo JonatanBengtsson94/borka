@@ -1,18 +1,16 @@
 #ifndef ENTITIES_H
 #define ENTITIES_H
 
-#include "assets/assets.h"
 #include "borka.h"
 #include "components/components.h"
-#include "tile_grid.h"
+#include "game.h"
 
-// Drawn from the top left of the screen, behind everything else. The texture is
-// borrowed and must outlive the entity.
-BrEntity background_create(BrRegistry *registry, BrTexture *texture);
-// On failure the entities created so far are left for the caller to destroy.
-bool main_menu_create(BrRegistry *registry, const Assets *assets);
-BrEntity player_create(BrRegistry *registry, const Assets *assets);
-// The grid must be loaded, and must outlive the entity.
-BrEntity tilemap_create(BrRegistry *registry, const TileGrid *grid);
+// These return false if the entity can't be created.
+
+// Drawn behind everything else. The texture is borrowed.
+bool background_create(Game *game, BrTexture *texture, BrVec2 position);
+bool menu_splash_create(Game *game, BrVec2 position);
+bool menu_prompt_create(Game *game, BrVec2 position);
+bool player_create(Game *game, BrVec2 position);
 
 #endif // ENTITIES_H

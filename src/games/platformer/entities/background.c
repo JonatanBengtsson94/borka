@@ -1,17 +1,18 @@
 #include "components/components.h"
 #include "entities.h"
 
-BrEntity background_create(BrRegistry *registry, BrTexture *texture) {
-  assert(registry);
+bool background_create(Game *game, BrTexture *texture, BrVec2 position) {
+  assert(game);
   assert(texture);
+  BrRegistry *registry = game->app->registry;
 
   BrEntity background = br_entity_create(registry);
   if (background == BR_INVALID_ENTITY) {
     BR_LOG_ERROR("Failed to create background entity");
-    return BR_INVALID_ENTITY;
+    return false;
   }
 
-  Position pos = {0, 0};
+  Position pos = {position.x, position.y};
   Renderable ren = {.type = RENDERABLE_TEXTURE,
                     .layer = RENDER_LAYER_BACKGROUND,
                     .texture.texture = texture};
@@ -25,11 +26,11 @@ BrEntity background_create(BrRegistry *registry, BrTexture *texture) {
     goto error;
   }
 
-  BR_LOG_DEBUG("Created %dx%d background entity %u", texture->size.x,
-               texture->size.y, background);
-  return background;
+  BR_LOG_DEBUG("Created %dx%d background entity %u at (%.1f, %.1f)",
+               texture->size.x, texture->size.y, background, pos.x, pos.y);
+  return true;
 
 error:
   br_entity_destroy(registry, background);
-  return BR_INVALID_ENTITY;
+  return false;
 }

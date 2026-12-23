@@ -1,4 +1,5 @@
 #include "assets.h"
+#include "components/components.h"
 
 void assets_destroy(Assets *assets) {
   assert(assets);
@@ -91,6 +92,17 @@ bool assets_load(Assets *assets) {
     goto error;
   }
   BR_LOG_TRACE("Loaded lava texture");
+
+  assets->tile_types[0] = (BrTileType){.symbol = '#',
+                                       .texture =
+                                           assets->textures.ground_texture,
+                                       .sheet = BR_TILE_SHEET_EDGES,
+                                       .layer = LAYER_TERRAIN};
+  assets->tile_types[1] = (BrTileType){.symbol = 'x',
+                                       .texture = assets->textures.lava_texture,
+                                       .sheet = BR_TILE_SHEET_SURFACE,
+                                       .frame_time = LAVA_FRAME_TIME,
+                                       .layer = LAYER_DEATHZONE};
 
   assets->textures.cave_background_texture =
       br_texture_create("assets/textures/cave_background.png");
