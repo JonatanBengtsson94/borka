@@ -90,13 +90,13 @@ ShmBufferPair *wayland_shm_buffer_pair_create(struct wl_shm *shm, int width,
 
   pair->buffer_data[0] = data;
   pair->wl_buffers[0] = wl_shm_pool_create_buffer(
-      pool, 0, width, height, stride, WL_SHM_FORMAT_ARGB8888);
+      pool, 0, width, height, stride, WL_SHM_FORMAT_XRGB8888);
   wl_buffer_add_listener(pair->wl_buffers[0], &buffer_listener,
                          &pair->buffer_busy[0]);
 
   pair->buffer_data[1] = (uint8_t *)data + buffer_size;
   pair->wl_buffers[1] = wl_shm_pool_create_buffer(
-      pool, buffer_size, width, height, stride, WL_SHM_FORMAT_ARGB8888);
+      pool, buffer_size, width, height, stride, WL_SHM_FORMAT_XRGB8888);
   wl_buffer_add_listener(pair->wl_buffers[1], &buffer_listener,
                          &pair->buffer_busy[1]);
 
