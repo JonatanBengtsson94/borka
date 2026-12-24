@@ -2,9 +2,9 @@
 #define GAME_H
 
 #include "borka.h"
-#include "camera.h"
 #include "constants.h"
 #include "scenes/scene.h"
+#include "screen_shake.h"
 #include <stdbool.h>
 
 // Both audio assets are normalised to the same peak, so these only set the
@@ -55,7 +55,7 @@ typedef struct {
   } music;
 
   Scene scene;
-  Camera camera;
+  ScreenShake screen_shake;
 
   int enemies_alive;
   int score;

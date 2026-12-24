@@ -36,7 +36,8 @@ typedef struct BrApp {
  *
  * This function initializes the application logger, creates a window, sets
  * up a renderer associated with that window and creates the registry for the
- * ECS, the console and the scene manager.
+ * ECS, the console and the scene manager. The components in borka_component.h
+ * are registered.
  *
  * @param title The title used for the application window and the logfile dir
  * name. Must not be NULL.
@@ -64,9 +65,10 @@ void br_app_destroy(BrApp *app);
 /**
  * @brief Starts a new frame.
  *
- * Waits if the last frame was short, to limit the frame rate, then sets
- * delta_time and runs what has been typed in the console. The main loop of a
- * game is:
+ * Draws what the game has just updated: the tiles of the scene and every entity
+ * with a BrRenderable and a BrPosition, seen through the camera. Then waits if
+ * the frame was short, to limit the frame rate, sets delta_time and runs what
+ * has been typed in the console. The main loop of a game is:
  *
  * @code
  * while (br_app_update(app)) {

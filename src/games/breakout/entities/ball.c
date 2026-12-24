@@ -1,6 +1,7 @@
 #include "components/components.h"
 #include "constants.h"
 #include "entities.h"
+#include "render_layer.h"
 
 bool ball_create(GameState *game, BrVec2 position) {
   assert(game);
@@ -12,15 +13,15 @@ bool ball_create(GameState *game, BrVec2 position) {
   if (ball == BR_INVALID_ENTITY)
     return false;
 
-  Position ball_pos = {position.x, position.y};
+  BrPosition ball_pos = {position.x, position.y};
   Velocity ball_vel = {0, BALL_SPEED};
 
   // Every point starts at the ball's center, so the segments sit hidden
   // behind the ball until it has moved.
   Trail ball_trail = {.center_offset = {texture->size.x / 2.0f,
                                         texture->size.y / 2.0f}};
-  Position center = {ball_pos.x + ball_trail.center_offset.x,
-                     ball_pos.y + ball_trail.center_offset.y};
+  BrPosition center = {ball_pos.x + ball_trail.center_offset.x,
+                       ball_pos.y + ball_trail.center_offset.y};
   for (int i = 0; i < TRAIL_POINTS; i++)
     ball_trail.points[i] = center;
 
@@ -29,18 +30,19 @@ bool ball_create(GameState *game, BrVec2 position) {
     if (segment == BR_INVALID_ENTITY)
       return false;
 
-    Renderable segment_sprite = {.type = RENDERABLE_TEXTURE_REGION,
-                                 .layer = RENDER_LAYER_BEHIND,
-                                 .region.region = trail[i]};
-    br_component_add(registry, segment, COMPONENT_POSITION, &center);
-    br_component_add(registry, segment, COMPONENT_RENDERABLE, &segment_sprite);
+    BrRenderable segment_sprite = {.type = BR_RENDERABLE_TEXTURE_REGION,
+                                   .layer = RENDER_LAYER_BEHIND,
+                                   .region.region = trail[i]};
+    br_component_add(registry, segment, BR_COMPONENT_POSITION, &center);
+    br_component_add(registry, segment, BR_COMPONENT_RENDERABLE,
+                     &segment_sprite);
     ball_trail.segments[i] = segment;
   }
 
   // A region rather than the whole texture, so the squash animation can swap
   // in frames from another texture.
-  Renderable ball_sprite = {
-      .type = RENDERABLE_TEXTURE_REGION,
+  BrRenderable ball_sprite = {
+      .type = BR_RENDERABLE_TEXTURE_REGION,
       .layer = RENDER_LAYER_WORLD,
       .region.region = {.texture = texture, .size = texture->size}};
   // Idle until a bounce restarts it, resting on the round ball frame.
@@ -55,9 +57,9 @@ bool ball_create(GameState *game, BrVec2 position) {
                        .layer = LAYER_BALL,
                        .mask = LAYER_WALL | LAYER_PADDLE | LAYER_BRICK |
                                LAYER_FLOOR};
-  br_component_add(registry, ball, COMPONENT_POSITION, &ball_pos);
+  br_component_add(registry, ball, BR_COMPONENT_POSITION, &ball_pos);
   br_component_add(registry, ball, COMPONENT_VELOCITY, &ball_vel);
-  br_component_add(registry, ball, COMPONENT_RENDERABLE, &ball_sprite);
+  br_component_add(registry, ball, BR_COMPONENT_RENDERABLE, &ball_sprite);
   br_component_add(registry, ball, COMPONENT_COLLIDER, &ball_col);
   br_component_add(registry, ball, COMPONENT_TRAIL, &ball_trail);
   br_component_add(registry, ball, COMPONENT_ANIMATOR, &ball_squash);

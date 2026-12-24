@@ -158,7 +158,8 @@ static BrVec2 find_cell(const BrTilemap *map, const BrTileType *type, int x,
   return cell;
 }
 
-void br_tilemap_draw(const BrTilemap *map, BrRenderer *renderer, int layer) {
+void br_tilemap_draw(const BrTilemap *map, BrRenderer *renderer, int layer,
+                     BrVec2 position) {
   assert(map);
   assert(renderer);
 
@@ -174,8 +175,8 @@ void br_tilemap_draw(const BrTilemap *map, BrRenderer *renderer, int layer) {
           .texture = type->texture,
           .position = {cell.x * tile_size, cell.y * tile_size},
           .size = {tile_size, tile_size}};
-      BrVec2 position = {x * tile_size, y * tile_size};
-      br_renderer_draw_texture_region(renderer, layer, position, region, false);
+      BrVec2 tile = {position.x + x * tile_size, position.y + y * tile_size};
+      br_renderer_draw_texture_region(renderer, layer, tile, region, false);
     }
   }
 }

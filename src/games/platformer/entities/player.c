@@ -1,6 +1,7 @@
 #include "components/components.h"
 #include "constants.h"
 #include "entities.h"
+#include "render_layer.h"
 
 bool player_create(Game *game, BrVec2 position) {
   assert(game);
@@ -15,8 +16,8 @@ bool player_create(Game *game, BrVec2 position) {
   const Animation *animations = game->assets.animations.player;
   assert(animations[ANIMATION_IDLE].first_frame.texture);
 
-  Renderable ren = {
-      .type = RENDERABLE_TEXTURE_REGION,
+  BrRenderable ren = {
+      .type = BR_RENDERABLE_TEXTURE_REGION,
       .layer = RENDER_LAYER_WORLD,
       // The character stands at the bottom centre of its sprite sheet cell.
       .offset = {-(PLAYER_FRAME_SIZE - PLAYER_WIDTH) / 2,
@@ -24,7 +25,7 @@ bool player_create(Game *game, BrVec2 position) {
       .region.region = animations[ANIMATION_IDLE].first_frame,
   };
   Animator animator = {.animations = animations, .current = ANIMATION_IDLE};
-  Position pos = {position.x, position.y};
+  BrPosition pos = {position.x, position.y};
   Velocity vel = {0, 0};
   InputControlled control = {};
   Body body = {};
@@ -33,11 +34,11 @@ bool player_create(Game *game, BrVec2 position) {
                        .layer = LAYER_PLAYER,
                        .mask = LAYER_DEATHZONE | LAYER_TERRAIN};
 
-  if (!br_component_add(registry, player, COMPONENT_POSITION, &pos)) {
+  if (!br_component_add(registry, player, BR_COMPONENT_POSITION, &pos)) {
     BR_LOG_ERROR("Failed to add position component");
     goto error;
   }
-  if (!br_component_add(registry, player, COMPONENT_RENDERABLE, &ren)) {
+  if (!br_component_add(registry, player, BR_COMPONENT_RENDERABLE, &ren)) {
     BR_LOG_ERROR("Failed to add renderable component");
     goto error;
   }

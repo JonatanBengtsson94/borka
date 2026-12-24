@@ -1,8 +1,10 @@
 #include "scenes.h"
 #include "constants.h"
 #include "entities/entities.h"
+#include "render_layer.h"
 
 typedef enum {
+  ENTITY_CAMERA,
   ENTITY_PLAYER,
   ENTITY_CAVE_BACKGROUND,
   ENTITY_MENU_BACKGROUND,
@@ -11,6 +13,7 @@ typedef enum {
 } EntityType;
 
 static const char *const ENTITY_NAMES[] = {
+    [ENTITY_CAMERA] = "camera",
     [ENTITY_PLAYER] = "player",
     [ENTITY_CAVE_BACKGROUND] = "cave_background",
     [ENTITY_MENU_BACKGROUND] = "menu_background",
@@ -27,6 +30,7 @@ void scenes_register(Game *game) {
       .tile_types = game->assets.tile_types,
       .tile_type_count = TILE_TYPE_COUNT,
       .tile_size = TILE_SIZE,
+      .tile_layer = RENDER_LAYER_TERRAIN,
   };
   br_scene_manager_setup(game->app->scene_manager, &setup);
 }
@@ -35,6 +39,10 @@ static bool create_entity(Game *game, EntityType type, BrVec2 position) {
   const Textures *textures = &game->assets.textures;
 
   switch (type) {
+  case ENTITY_CAMERA:
+    return br_camera_create(game->app->registry, position,
+                            (BrVec2){GAME_WIDTH, GAME_HEIGHT}) !=
+           BR_INVALID_ENTITY;
   case ENTITY_PLAYER:
     return player_create(game, position);
   case ENTITY_CAVE_BACKGROUND:

@@ -11,6 +11,6 @@
 // entity was (i + 1) * TRAIL_STEP_TIME seconds ago, measured along that path.
 typedef struct {
   BrEntity segments[TRAIL_LENGTH];
-  Position points[TRAIL_POINTS]; // Recorded centers, newest first.
-  Position center_offset;        // From the entity's position to its center.
+  BrPosition points[TRAIL_POINTS]; // Recorded centers, newest first.
+  BrPosition center_offset;        // From the entity's position to its center.
 } Trail;

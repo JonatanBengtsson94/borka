@@ -11,6 +11,7 @@
 - Scenes loaded from JSON files, and switched from the console.
 - Tile maps with animated tiles, that pick each piece from its neighbours.
 - Layered 2D rendering with per-layer offsets.
+- Built-in components for position, rendering and a camera that can follow something.
 - Entity-Component-System (ECS) architecture.
 - Bitmap font rendering with per-font character sets.
 - Asynchronous audio playback with mixing and looping.
@@ -231,6 +232,7 @@ BrSceneSetup setup = {
     .tile_types = game->tile_types,
     .tile_type_count = 1,
     .tile_size = 16,
+    .tile_layer = LAYER_TERRAIN,
 };
 br_scene_manager_setup(app->scene_manager, &setup);
 ```
@@ -249,9 +251,9 @@ case BR_EVENT_SCENE_LOADED:
   break;
 ```
 
-The engine creates the tiles, as a map the game gets with
-`br_scene_manager_get_tilemap` and draws with `br_tilemap_draw`. Which piece of
-the texture a tile uses depends on its neighbours, with these layouts:
+The engine creates and draws the tiles. The game gets them as a map with
+`br_scene_manager_get_tilemap`, for collisions for example. Which piece of the
+texture a tile uses depends on its neighbours, with these layouts:
 
 | Sheet | Layout |
 |---|---|
@@ -262,6 +264,29 @@ If a scene file has a mistake in it, such as an unknown entity type or tile, the
 error is logged and the current scene keeps running. See `include/borka_scene.h`
 and `include/borka_tilemap.h`.
 
+### Built-in Components
+
+`br_app_create` registers the components that most games need. A game only
+registers its own:
+
+| Component | Type | Description |
+|---|---|---|
+| `BrPosition` | `BR_COMPONENT_POSITION` | Where an entity is in the world |
+| `BrRenderable` | `BR_COMPONENT_RENDERABLE` | How it looks: a texture, a part of one, a rectangle or text |
+| `BrCamera` | `BR_COMPONENT_CAMERA` | Shows the part of the world at its `BrPosition` |
+
+The engine draws every entity with a `BrRenderable` and a `BrPosition`, and the
+tiles of the scene, as seen by the camera. Set `screen_space` for what should
+stay put on the screen, such as a user interface.
+
+The camera is an entity like any other, so it is gone after a scene switch.
+Without one, the world is shown from (0, 0). Create it with `br_camera_create`,
+and call `br_camera_center_on` every frame to follow something. See
+`include/borka_component.h` and `include/borka_camera.h`.
+
+The `br_renderer_draw_*` functions can be called during the game's update to draw
+something else in the same frame.
+
 ### Adding a new game
 
 1. Create `src/games/mygame` and add your source files there
@@ -270,8 +295,8 @@ and `include/borka_tilemap.h`.
 GAME_OUT = mygame
 GAME_SRC = $(shell find src/games/mygame -name '*.c')
 ```
-3. Create a `BrApp` and run the main loop. The engine limits the frame rate, reads
-   the console and handles closing and resizing the window:
+3. Create a `BrApp` and run the main loop. The engine draws each frame, limits
+   the frame rate, reads the console and handles closing and resizing the window:
 ```c
 while (br_app_update(app)) {
   BrEvent event;

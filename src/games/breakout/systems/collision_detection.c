@@ -5,11 +5,11 @@
 
 typedef struct {
   BrEntity entity;
-  Position *pos;
+  BrPosition *pos;
   Collider *col;
 } CollidingEntity;
 
-static bool check_aabb(Position *posA, Collider *colA, Position *posB,
+static bool check_aabb(BrPosition *posA, Collider *colA, BrPosition *posB,
                        Collider *colB) {
   return (posA->x < posB->x + colB->size.x &&
           posA->x + colA->size.x > posB->x &&
@@ -22,7 +22,7 @@ void system_collision_detection(BrRegistry *registry) {
 
   BrQuery *query = br_query_begin(registry, SYSTEM_COLLISION_DETECTION);
   while (br_query_next(query)) {
-    Position *pos = br_query_get_component(query, COMPONENT_POSITION);
+    BrPosition *pos = br_query_get_component(query, BR_COMPONENT_POSITION);
     Collider *col = br_query_get_component(query, COMPONENT_COLLIDER);
 
     assert(pos);

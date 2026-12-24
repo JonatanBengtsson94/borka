@@ -25,7 +25,7 @@ typedef struct {
   AnimationEnd on_end;
 } Animation;
 
-// Needs a Renderable of type RENDERABLE_TEXTURE_REGION on the same entity.
+// Needs a BrRenderable of type BR_RENDERABLE_TEXTURE_REGION on the same entity.
 typedef struct {
   // Borrowed from Assets, indexed by AnimationId. Animations the entity never
   // plays can be left zeroed.

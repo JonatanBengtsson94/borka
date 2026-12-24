@@ -1,6 +1,7 @@
 #include "components/components.h"
 #include "constants.h"
 #include "entities.h"
+#include "render_layer.h"
 
 bool paddle_create(GameState *game, BrVec2 position) {
   assert(game);
@@ -11,11 +12,11 @@ bool paddle_create(GameState *game, BrVec2 position) {
   if (paddle == BR_INVALID_ENTITY)
     return false;
 
-  Position paddle_pos = {position.x, position.y};
+  BrPosition paddle_pos = {position.x, position.y};
   Velocity paddle_vel = {0, 0};
   // A region, as the recoil animation sets the sprite through its frames.
-  Renderable paddle_sprite = {
-      .type = RENDERABLE_TEXTURE_REGION,
+  BrRenderable paddle_sprite = {
+      .type = BR_RENDERABLE_TEXTURE_REGION,
       .layer = RENDER_LAYER_WORLD,
       .region.region = game->animations.paddle_recoil[2]};
   // Idle until the ball hits the paddle, resting on the undipped frame.
@@ -31,9 +32,9 @@ bool paddle_create(GameState *game, BrVec2 position) {
   Collider paddle_col = {.size = {texture->size.x, 1},
                          .layer = LAYER_PADDLE,
                          .mask = LAYER_WALL | LAYER_BALL};
-  br_component_add(registry, paddle, COMPONENT_POSITION, &paddle_pos);
+  br_component_add(registry, paddle, BR_COMPONENT_POSITION, &paddle_pos);
   br_component_add(registry, paddle, COMPONENT_VELOCITY, &paddle_vel);
-  br_component_add(registry, paddle, COMPONENT_RENDERABLE, &paddle_sprite);
+  br_component_add(registry, paddle, BR_COMPONENT_RENDERABLE, &paddle_sprite);
   br_component_add(registry, paddle, COMPONENT_INPUT_CONTROLLED,
                    &paddle_input_control);
   br_component_add(registry, paddle, COMPONENT_MOVEMENT_CONFIG,

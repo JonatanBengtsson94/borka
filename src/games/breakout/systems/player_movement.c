@@ -10,7 +10,7 @@ void system_player_movement(BrRegistry *registry) {
     MovementConfig *mc =
         br_query_get_component(query, COMPONENT_MOVEMENT_CONFIG);
     Velocity *v = br_query_get_component(query, COMPONENT_VELOCITY);
-    Position *p = br_query_get_component(query, COMPONENT_POSITION);
+    BrPosition *p = br_query_get_component(query, BR_COMPONENT_POSITION);
     Collider *c = br_query_get_component(query, COMPONENT_COLLIDER);
 
     assert(ic);

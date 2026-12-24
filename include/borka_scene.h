@@ -87,6 +87,8 @@ typedef struct {
   int tile_type_count;          /**< 0 if the game has no tiles. */
   int tile_size; /**< Width and height of a tile in pixels. Not used if the
                     game has no tiles. */
+  int tile_layer; /**< Draw order of the tiles, compared to the layer of each
+                     BrRenderable. Not used if the game has no tiles. */
 } BrSceneSetup;
 
 /**

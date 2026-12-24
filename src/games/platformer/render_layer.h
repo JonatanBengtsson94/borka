@@ -1,0 +1,13 @@
+#ifndef RENDER_LAYER_H
+#define RENDER_LAYER_H
+
+// Draw order, back to front.
+typedef enum {
+  RENDER_LAYER_BACKGROUND,
+  RENDER_LAYER_TERRAIN,
+  RENDER_LAYER_WORLD,
+  RENDER_LAYER_FOREGROUND,
+  RENDER_LAYER_UI,
+} RenderLayer;
+
+#endif // RENDER_LAYER_H

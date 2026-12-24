@@ -14,8 +14,12 @@
  * in the same layer in the order they were made. The order of the calls
  * themselves therefore does not matter across layers.
  *
- * Each layer can be given an offset with br_renderer_set_layer_offset(), for
- * example to move the world with a camera while the UI stays put.
+ * Games with a BrApp rarely need this, since br_app_update() draws everything
+ * with a BrRenderable. They can still draw during their update, but must leave
+ * br_renderer_present() to br_app_update(). Positions are on the screen, so use
+ * br_camera_get_offset() to draw in the world.
+ *
+ * Each layer can be given an offset with br_renderer_set_layer_offset().
  *
  * Textures passed to draw calls, including a font's atlas, are only read at
  * present, so they must stay alive until then. Text and fonts themselves are
@@ -40,8 +44,8 @@ void br_renderer_clear(BrRenderer *renderer, int color);
  * The offset is added to the position of each draw on the layer when the
  * frame is presented, so it applies to the whole layer however the draws
  * were ordered. It stays in effect across frames until it is changed; set it
- * to {0, 0} to stop offsetting the layer. Useful for cameras, screen shake
- * and parallax.
+ * to {0, 0} to stop offsetting the layer. Useful for parallax, for example.
+ * It is added on top of what the camera does.
  *
  * @param renderer Renderer to offset a layer of. Must not be NULL.
  * @param layer Layer to offset.

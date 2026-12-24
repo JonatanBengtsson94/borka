@@ -10,7 +10,7 @@ void system_animation_select(BrRegistry *registry) {
     Velocity *v = br_query_get_component(query, COMPONENT_VELOCITY);
     Body *b = br_query_get_component(query, COMPONENT_BODY);
     Animator *a = br_query_get_component(query, COMPONENT_ANIMATOR);
-    Renderable *r = br_query_get_component(query, COMPONENT_RENDERABLE);
+    BrRenderable *r = br_query_get_component(query, BR_COMPONENT_RENDERABLE);
 
     assert(f);
     assert(v);

@@ -5,6 +5,7 @@
 #include <string.h>
 
 typedef enum {
+  ENTITY_CAMERA,
   ENTITY_BACKGROUND,
   ENTITY_PADDLE,
   ENTITY_BALL,
@@ -22,6 +23,7 @@ typedef enum {
 } EntityType;
 
 static const char *const ENTITY_NAMES[] = {
+    [ENTITY_CAMERA] = "camera",
     [ENTITY_BACKGROUND] = "background",
     [ENTITY_PADDLE] = "paddle",
     [ENTITY_BALL] = "ball",
@@ -86,6 +88,10 @@ static bool create_highscore(GameState *game, BrVec2 position) {
 
 static bool create_entity(GameState *game, EntityType type, BrVec2 position) {
   switch (type) {
+  case ENTITY_CAMERA:
+    return br_camera_create(game->app->registry, position,
+                            (BrVec2){GAME_WIDTH, GAME_HEIGHT}) !=
+           BR_INVALID_ENTITY;
   case ENTITY_BACKGROUND:
     return background_create(game, position);
   case ENTITY_PADDLE:
@@ -129,7 +135,7 @@ static void reset_game(GameState *game, const char *scene_name) {
   game->game_over = false;
   game->is_paused = false;
   game->enemies_alive = 0;
-  game->camera = (Camera){0}; // A new scene starts without any shake.
+  game->screen_shake = (ScreenShake){0};
   // The music plays on until the scene's own replaces it.
   game->scene = (Scene){.music = game->scene.music};
 }

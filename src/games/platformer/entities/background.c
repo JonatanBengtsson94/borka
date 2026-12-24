@@ -1,5 +1,6 @@
 #include "components/components.h"
 #include "entities.h"
+#include "render_layer.h"
 
 bool background_create(Game *game, BrTexture *texture, BrVec2 position) {
   assert(game);
@@ -12,16 +13,16 @@ bool background_create(Game *game, BrTexture *texture, BrVec2 position) {
     return false;
   }
 
-  Position pos = {position.x, position.y};
-  Renderable ren = {.type = RENDERABLE_TEXTURE,
-                    .layer = RENDER_LAYER_BACKGROUND,
-                    .texture.texture = texture};
+  BrPosition pos = {position.x, position.y};
+  BrRenderable ren = {.type = BR_RENDERABLE_TEXTURE,
+                      .layer = RENDER_LAYER_BACKGROUND,
+                      .texture.texture = texture};
 
-  if (!br_component_add(registry, background, COMPONENT_POSITION, &pos)) {
+  if (!br_component_add(registry, background, BR_COMPONENT_POSITION, &pos)) {
     BR_LOG_ERROR("Failed to add position component");
     goto error;
   }
-  if (!br_component_add(registry, background, COMPONENT_RENDERABLE, &ren)) {
+  if (!br_component_add(registry, background, BR_COMPONENT_RENDERABLE, &ren)) {
     BR_LOG_ERROR("Failed to add renderable component");
     goto error;
   }

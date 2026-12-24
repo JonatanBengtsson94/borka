@@ -6,7 +6,7 @@ void system_movement(BrRegistry *registry, double delta_time) {
 
   BrQuery *query = br_query_begin(registry, SYSTEM_MOVEMENT);
   while (br_query_next(query)) {
-    Position *p = (Position *)br_query_get_component(query, COMPONENT_POSITION);
+    BrPosition *p = br_query_get_component(query, BR_COMPONENT_POSITION);
     Velocity *v = (Velocity *)br_query_get_component(query, COMPONENT_VELOCITY);
 
     assert(p);

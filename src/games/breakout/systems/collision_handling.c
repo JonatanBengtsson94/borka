@@ -1,5 +1,6 @@
 #include "components/components.h"
 #include "constants.h"
+#include "render_layer.h"
 #include "systems.h"
 #include <math.h>
 
@@ -43,8 +44,9 @@ static void recoil_paddle(BrRegistry *registry, BrEntity paddle) {
 
 static void paddle_hit(BrRegistry *registry, BrEntity ball, BrEntity paddle,
                        Collider *ball_col, Collider *paddle_col) {
-  Position *ball_p = br_component_get(registry, COMPONENT_POSITION, ball);
-  Position *paddle_p = br_component_get(registry, COMPONENT_POSITION, paddle);
+  BrPosition *ball_p = br_component_get(registry, BR_COMPONENT_POSITION, ball);
+  BrPosition *paddle_p =
+      br_component_get(registry, BR_COMPONENT_POSITION, paddle);
   Velocity *ball_v = br_component_get(registry, COMPONENT_VELOCITY, ball);
 
   assert(ball_p);
@@ -73,8 +75,8 @@ static void paddle_hit(BrRegistry *registry, BrEntity ball, BrEntity paddle,
 }
 
 static void brick_hit(GameState *game, BrEntity brick) {
-  Position *pos =
-      br_component_get(game->app->registry, COMPONENT_POSITION, brick);
+  BrPosition *pos =
+      br_component_get(game->app->registry, BR_COMPONENT_POSITION, brick);
   Brick *brick_data =
       br_component_get(game->app->registry, COMPONENT_BRICK, brick);
   assert(brick_data);
@@ -103,16 +105,17 @@ static void brick_hit(GameState *game, BrEntity brick) {
       .on_end = ANIMATION_END_DESTROY,
       .finished = false,
   };
-  Position anim_pos = {.x = pos->x, .y = pos->y};
-  Renderable anim_ren = {.type = RENDERABLE_TEXTURE_REGION,
-                         .layer = RENDER_LAYER_WORLD,
-                         .region.region = animator.frames[0]};
-  br_component_add(game->app->registry, anim, COMPONENT_POSITION, &anim_pos);
+  BrPosition anim_pos = {.x = pos->x, .y = pos->y};
+  BrRenderable anim_ren = {.type = BR_RENDERABLE_TEXTURE_REGION,
+                           .layer = RENDER_LAYER_WORLD,
+                           .region.region = animator.frames[0]};
+  br_component_add(game->app->registry, anim, BR_COMPONENT_POSITION, &anim_pos);
   br_component_add(game->app->registry, anim, COMPONENT_ANIMATOR, &animator);
-  br_component_add(game->app->registry, anim, COMPONENT_RENDERABLE, &anim_ren);
+  br_component_add(game->app->registry, anim, BR_COMPONENT_RENDERABLE,
+                   &anim_ren);
 
   br_entity_destroy(game->app->registry, brick);
-  camera_shake(&game->camera);
+  screen_shake_start(&game->screen_shake);
   game->score++;
   game->enemies_alive--;
   BR_LOG_TRACE("Enemies alive: %d", game->enemies_alive);
@@ -132,8 +135,8 @@ static void floor_hit(GameState *game) {
 static Bounce bounce_ball(BrRegistry *registry, BrEntity ball, BrEntity hit,
                           Collider *ball_col, Collider *hit_col) {
   Velocity *ball_v = br_component_get(registry, COMPONENT_VELOCITY, ball);
-  Position *ball_p = br_component_get(registry, COMPONENT_POSITION, ball);
-  Position *hit_p = br_component_get(registry, COMPONENT_POSITION, hit);
+  BrPosition *ball_p = br_component_get(registry, BR_COMPONENT_POSITION, ball);
+  BrPosition *hit_p = br_component_get(registry, BR_COMPONENT_POSITION, hit);
 
   assert(ball_v);
   assert(ball_p);

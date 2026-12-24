@@ -152,6 +152,16 @@ const BrScene *br_scene_manager_poll(BrSceneManager *manager) {
   return &manager->scene;
 }
 
+void br_scene_manager_draw_tiles(const BrSceneManager *manager,
+                                 BrRenderer *renderer, BrVec2 position) {
+  assert(manager);
+  assert(renderer);
+  if (!manager->scene.tilemap)
+    return;
+  br_tilemap_draw(manager->scene.tilemap, renderer, manager->setup.tile_layer,
+                  position);
+}
+
 const char *br_scene_manager_get_name(const BrSceneManager *manager) {
   assert(manager);
   return manager->scene.name;

@@ -1,18 +1,23 @@
 #include "borka_app.h"
 #include "audio/br_audio.h"
+#include "borka_camera.h"
 #include "borka_log.h"
 #include "borka_time.h"
+#include "component/br_component.h"
 #include "console/br_console.h"
 #include "ecs/br_registry.h"
 #include "log/br_logger.h"
 #include "render/br_renderer.h"
 #include "scene/br_scene_manager.h"
+#include "system/br_system.h"
 #include "window/br_window.h"
 
 #define MAX_FPS 500
 // Seconds. A longer step can move things so far that they end up on the other
 // side of what they should have collided with.
 #define MAX_DELTA_TIME 0.05
+// Shown where nothing is drawn.
+#define CLEAR_COLOR 0xFF000000
 
 static void app_cleanup(BrApp *app) {
   if (!app) {
@@ -71,6 +76,11 @@ BrApp *br_app_create(const char *title, int width, int height) {
   }
   app->registry = registry;
 
+  if (!br_components_register(registry) || !br_systems_register(registry)) {
+    BR_LOG_ERROR("Failed to set up the engine's part of the registry");
+    goto error;
+  }
+
   app->console = br_console_create();
   if (!app->console) {
     BR_LOG_ERROR("Failed to create console");
@@ -115,6 +125,13 @@ error:
 
 void br_app_destroy(BrApp *app) { app_cleanup(app); }
 
+static void draw_frame(BrApp *app) {
+  br_scene_manager_draw_tiles(app->scene_manager, app->renderer,
+                              br_camera_get_offset(app->registry));
+  br_system_render(app->registry, app->renderer);
+  br_renderer_present(app->renderer);
+}
+
 static void limit_frame_rate(double frame_start) {
   double time_left = 1.0 / MAX_FPS - (br_time_get() - frame_start);
   if (time_left > 0)
@@ -127,8 +144,13 @@ bool br_app_update(BrApp *app) {
   // The first frame has none before it, and shouldn't count the time it took to
   // start the game.
   bool is_first = app->frame_start == 0;
-  if (!is_first)
+  if (!is_first) {
+    draw_frame(app);
     limit_frame_rate(app->frame_start);
+  }
+  // Not in draw_frame(), since clearing there would discard what the game has
+  // drawn itself during its update.
+  br_renderer_clear(app->renderer, CLEAR_COLOR);
 
   double now = br_time_get();
   app->delta_time = 0;

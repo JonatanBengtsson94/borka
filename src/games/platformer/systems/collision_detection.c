@@ -16,7 +16,7 @@ typedef enum {
 // An entity, or a tile standing in as one.
 typedef struct {
   BrEntity entity; // BR_INVALID_ENTITY for a tile.
-  Position *pos;
+  BrPosition *pos;
   Collider *col;
   // Sides that others can be pushed out through. A side covered by a solid
   // neighbour is closed, since it would only push them into the neighbour.
@@ -24,7 +24,7 @@ typedef struct {
   uint8_t open_sides;
 } Collidable;
 
-static bool check_aabb(Position *posA, Collider *colA, Position *posB,
+static bool check_aabb(BrPosition *posA, Collider *colA, BrPosition *posB,
                        Collider *colB) {
   return (posA->x < posB->x + colB->size.x &&
           posA->x + colA->size.x > posB->x &&
@@ -133,7 +133,7 @@ static void collide_with_tilemap(BrRegistry *registry, Collidable self,
       if ((self.col->mask & layer) == 0)
         continue;
 
-      Position pos = {x * TILE_SIZE, y * TILE_SIZE};
+      BrPosition pos = {x * TILE_SIZE, y * TILE_SIZE};
       Collider col = {.size = {TILE_SIZE, TILE_SIZE}, .layer = layer};
       if (!check_aabb(self.pos, self.col, &pos, &col))
         continue;
@@ -156,7 +156,7 @@ void system_collision_detection(BrRegistry *registry, const BrTilemap *map) {
 
   BrQuery *query = br_query_begin(registry, SYSTEM_COLLISION_DETECTION);
   while (br_query_next(query)) {
-    Position *pos = br_query_get_component(query, COMPONENT_POSITION);
+    BrPosition *pos = br_query_get_component(query, BR_COMPONENT_POSITION);
     Collider *col = br_query_get_component(query, COMPONENT_COLLIDER);
 
     assert(pos);

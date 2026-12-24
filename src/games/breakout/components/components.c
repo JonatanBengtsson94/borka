@@ -1,8 +1,6 @@
 #include "components.h"
 
-BrComponentTypeId COMPONENT_POSITION = BR_INVALID_COMPONENT_TYPE;
 BrComponentTypeId COMPONENT_VELOCITY = BR_INVALID_COMPONENT_TYPE;
-BrComponentTypeId COMPONENT_RENDERABLE = BR_INVALID_COMPONENT_TYPE;
 BrComponentTypeId COMPONENT_MOVEMENT_CONFIG = BR_INVALID_COMPONENT_TYPE;
 BrComponentTypeId COMPONENT_INPUT_CONTROLLED = BR_INVALID_COMPONENT_TYPE;
 BrComponentTypeId COMPONENT_COLLIDER = BR_INVALID_COMPONENT_TYPE;
@@ -12,9 +10,7 @@ BrComponentTypeId COMPONENT_BRICK = BR_INVALID_COMPONENT_TYPE;
 BrComponentTypeId COMPONENT_TRAIL = BR_INVALID_COMPONENT_TYPE;
 
 bool components_register(BrRegistry *registry) {
-  COMPONENT_POSITION = br_component_register(registry, sizeof(Position));
   COMPONENT_VELOCITY = br_component_register(registry, sizeof(Velocity));
-  COMPONENT_RENDERABLE = br_component_register(registry, sizeof(Renderable));
   COMPONENT_MOVEMENT_CONFIG =
       br_component_register(registry, sizeof(MovementConfig));
   COMPONENT_INPUT_CONTROLLED =
@@ -25,9 +21,7 @@ bool components_register(BrRegistry *registry) {
   COMPONENT_BRICK = br_component_register(registry, sizeof(Brick));
   COMPONENT_TRAIL = br_component_register(registry, sizeof(Trail));
 
-  BrComponentTypeId ids[] = {COMPONENT_POSITION,
-                             COMPONENT_VELOCITY,
-                             COMPONENT_RENDERABLE,
+  BrComponentTypeId ids[] = {COMPONENT_VELOCITY,
                              COMPONENT_MOVEMENT_CONFIG,
                              COMPONENT_INPUT_CONTROLLED,
                              COMPONENT_COLLIDER,

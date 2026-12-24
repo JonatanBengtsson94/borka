@@ -7,11 +7,11 @@ void system_animation(BrRegistry *registry, double delta_time) {
   BrQuery *query = br_query_begin(registry, SYSTEM_ANIMATION);
   while (br_query_next(query)) {
     Animator *a = br_query_get_component(query, COMPONENT_ANIMATOR);
-    Renderable *r = br_query_get_component(query, COMPONENT_RENDERABLE);
+    BrRenderable *r = br_query_get_component(query, BR_COMPONENT_RENDERABLE);
 
     assert(a);
     assert(r);
-    assert(r->type == RENDERABLE_TEXTURE_REGION);
+    assert(r->type == BR_RENDERABLE_TEXTURE_REGION);
     assert(a->animations);
     assert(a->current < ANIMATION_COUNT);
 

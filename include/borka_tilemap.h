@@ -2,7 +2,6 @@
 #define BORKA_TILEMAP_H
 
 #include "borka_math.h"
-#include "borka_render.h"
 #include "borka_texture.h"
 #include <stdint.h>
 
@@ -38,8 +37,8 @@ typedef struct {
 /**
  * @brief Opaque handle to the tiles of a scene.
  *
- * The top left corner of the map is at (0, 0). Created and owned by the
- * BrSceneManager, see br_scene_manager_get_tilemap().
+ * The top left corner of the map is at (0, 0) in the world. Created, drawn and
+ * owned by the engine, see br_scene_manager_get_tilemap().
  */
 typedef struct BrTilemap BrTilemap;
 
@@ -68,14 +67,5 @@ const BrTileType *br_tilemap_get_type(const BrTilemap *map, int x, int y);
  * @param delta_time Seconds since the last update.
  */
 void br_tilemap_update(BrTilemap *map, double delta_time);
-
-/**
- * @brief Draws every tile of a map.
- *
- * @param map Map to draw. Must not be NULL.
- * @param renderer Renderer to draw with. Must not be NULL.
- * @param layer Layer to draw on, as for br_renderer_draw_texture().
- */
-void br_tilemap_draw(const BrTilemap *map, BrRenderer *renderer, int layer);
 
 #endif // BORKA_TILEMAP_H

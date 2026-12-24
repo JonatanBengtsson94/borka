@@ -7,8 +7,8 @@ void system_animation(BrRegistry *registry, double delta_time) {
   BrQuery *query = br_query_begin(registry, SYSTEM_ANIMATION);
   while (br_query_next(query)) {
     Animator *a = (Animator *)br_query_get_component(query, COMPONENT_ANIMATOR);
-    Renderable *r =
-        (Renderable *)br_query_get_component(query, COMPONENT_RENDERABLE);
+    BrRenderable *r =
+        (BrRenderable *)br_query_get_component(query, BR_COMPONENT_RENDERABLE);
     assert(r);
     assert(a);
     assert(a->frames);

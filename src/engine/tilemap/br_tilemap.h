@@ -1,6 +1,7 @@
 #ifndef BR_TILEMAP_H
 #define BR_TILEMAP_H
 
+#include "borka_render.h"
 #include "borka_tilemap.h"
 #include <stdbool.h>
 
@@ -20,5 +21,9 @@ BrTilemap *br_tilemap_create(const char *symbols, BrVec2 size,
                              int tile_size);
 // Accepts NULL and does nothing.
 void br_tilemap_destroy(BrTilemap *map);
+
+// The position is where on the screen the upper-left corner of the map is.
+void br_tilemap_draw(const BrTilemap *map, BrRenderer *renderer, int layer,
+                     BrVec2 position);
 
 #endif // BR_TILEMAP_H

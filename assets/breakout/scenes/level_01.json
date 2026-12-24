@@ -1,5 +1,6 @@
 {
   "entities": [
+    { "type": "camera", "x": 0, "y": 0 },
     { "type": "background", "x": 0, "y": 0 },
     { "type": "gameplay_music" },
     { "type": "paddle", "x": 160, "y": 170 },
