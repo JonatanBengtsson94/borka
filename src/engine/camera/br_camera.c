@@ -46,8 +46,9 @@ void br_camera_center_on(BrRegistry *registry, BrEntity camera,
   const BrCamera *cam = br_component_get(registry, BR_COMPONENT_CAMERA, camera);
   BrPosition *pos = br_component_get(registry, BR_COMPONENT_POSITION, camera);
 
-  // Whole pixels, rounded like in br_system_render(). Otherwise the camera and
-  // what it follows can round differently, which makes it shake on the screen.
+  // Whole pixels, rounded like in br_renderer_draw_entities(). Otherwise the
+  // camera and what it follows can round differently, which makes it shake on
+  // the screen.
   pos->x = (int)position.x - (cam->view_size.x - size.x) / 2;
   pos->y = (int)position.y - (cam->view_size.y - size.y) / 2;
   BR_LOG_TRACE("Camera %u centered on (%.1f, %.1f), now at (%.1f, %.1f)",

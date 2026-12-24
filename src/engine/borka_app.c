@@ -147,9 +147,9 @@ static void update_animations(BrApp *app) {
 }
 
 static void draw_frame(BrApp *app) {
-  br_scene_manager_draw_tiles(app->scene_manager, app->renderer,
-                              br_camera_get_offset(app->registry));
-  br_system_render(app->registry, app->renderer);
+  BrVec2 world_offset = br_camera_get_offset(app->registry);
+  br_scene_manager_draw_tiles(app->scene_manager, app->renderer, world_offset);
+  br_renderer_draw_entities(app->renderer, app->registry, world_offset);
   br_renderer_present(app->renderer);
 }
 
