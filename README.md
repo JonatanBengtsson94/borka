@@ -225,8 +225,10 @@ enum { ENTITY_PLAYER, ENTITY_DOOR };
 static const char *const ENTITY_NAMES[] = {"player", "door"};
 
 // Has to outlive the scene manager, so keep it with the game's textures.
-game->tile_types[0] = (BrTileType){
-    .symbol = '#', .texture = ground, .sheet = BR_TILE_SHEET_EDGES};
+game->tile_types[0] = (BrTileType){.symbol = '#',
+                                   .texture = ground,
+                                   .sheet = BR_TILE_SHEET_EDGES,
+                                   .collision_layer = COLLISION_LAYER_GROUND};
 
 BrSceneSetup setup = {
     .entity_names = ENTITY_NAMES,
@@ -234,7 +236,7 @@ BrSceneSetup setup = {
     .tile_types = game->tile_types,
     .tile_type_count = 1,
     .tile_size = 16,
-    .tile_layer = LAYER_TERRAIN,
+    .tile_draw_layer = DRAW_LAYER_WORLD,
 };
 br_scene_manager_setup(app->scene_manager, &setup);
 ```
@@ -254,7 +256,7 @@ case BR_EVENT_SCENE_LOADED:
 ```
 
 The engine creates and draws the tiles, and collides entities with those that
-have a `layer`. The game gets them as a map with `br_scene_manager_get_tilemap`.
+have a `collision_layer`. The game gets them as a map with `br_scene_manager_get_tilemap`.
 Which piece of the texture a tile uses depends on its neighbours, with these
 layouts:
 

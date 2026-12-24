@@ -30,8 +30,8 @@ typedef struct {
   BrTileSheet sheet;  /**< How the texture is laid out. */
   float frame_time;   /**< Seconds each animation frame shows. Only used by
                          BR_TILE_SHEET_SURFACE. */
-  uint8_t layer;      /**< Collision layer, as in BrCollider. 0 if nothing
-                         collides with it. */
+  uint8_t collision_layer; /**< As the layer of a BrCollider. 0 if nothing
+                              collides with it. */
 } BrTileType;
 
 /**

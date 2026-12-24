@@ -158,8 +158,8 @@ void br_scene_manager_draw_tiles(const BrSceneManager *manager,
   assert(renderer);
   if (!manager->scene.tilemap)
     return;
-  br_tilemap_draw(manager->scene.tilemap, renderer, manager->setup.tile_layer,
-                  position);
+  br_tilemap_draw(manager->scene.tilemap, renderer,
+                  manager->setup.tile_draw_layer, position);
 }
 
 const char *br_scene_manager_get_name(const BrSceneManager *manager) {

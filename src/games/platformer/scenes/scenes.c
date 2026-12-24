@@ -30,7 +30,7 @@ void scenes_register(Game *game) {
       .tile_types = game->assets.tile_types,
       .tile_type_count = TILE_TYPE_COUNT,
       .tile_size = TILE_SIZE,
-      .tile_layer = RENDER_LAYER_TERRAIN,
+      .tile_draw_layer = RENDER_LAYER_TERRAIN,
   };
   br_scene_manager_setup(game->app->scene_manager, &setup);
 }

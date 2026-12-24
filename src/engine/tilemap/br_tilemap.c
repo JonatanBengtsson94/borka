@@ -40,7 +40,7 @@ void br_tile_types_validate(const BrTileType *types, int count, int tile_size) {
     }
     BR_LOG_TRACE("Tile '%c' uses a %dx%d texture on collision layer %d",
                  type->symbol, type->texture->size.x, type->texture->size.y,
-                 type->layer);
+                 type->collision_layer);
   }
   (void)tile_size; // Only read by asserts, which release drops.
 }

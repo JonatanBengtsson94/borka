@@ -98,12 +98,12 @@ bool assets_load(Assets *assets) {
                                        .texture =
                                            assets->textures.ground_texture,
                                        .sheet = BR_TILE_SHEET_EDGES,
-                                       .layer = LAYER_TERRAIN};
+                                       .collision_layer = LAYER_TERRAIN};
   assets->tile_types[1] = (BrTileType){.symbol = 'x',
                                        .texture = assets->textures.lava_texture,
                                        .sheet = BR_TILE_SHEET_SURFACE,
                                        .frame_time = LAVA_FRAME_TIME,
-                                       .layer = LAYER_DEATHZONE};
+                                       .collision_layer = LAYER_DEATHZONE};
 
   assets->textures.cave_background_texture =
       br_texture_create("assets/textures/cave_background.png");

@@ -213,7 +213,7 @@ static uint8_t get_tile_layer(const BrTilemap *map, int x, int y) {
   const BrTileType *type = br_tilemap_get_type(map, x, y);
   if (!type)
     return 0;
-  return type->layer;
+  return type->collision_layer;
 }
 
 static uint8_t find_open_sides(const BrTilemap *map, int x, int y,
