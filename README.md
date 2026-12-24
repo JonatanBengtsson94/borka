@@ -133,6 +133,7 @@ Games with a `BrApp` read commands from the terminal they were started from. Typ
 | `var <name> reset` | Restore a variable to its default |
 | `scene list` | Show every scene |
 | `scene <name>` | Load a scene, or restart the current one |
+| `quit` | Close the game |
 | `volume` | Show the volume |
 | `volume <0-100>` | Set the volume of everything that plays, in percent |
 

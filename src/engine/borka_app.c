@@ -34,6 +34,15 @@ static void app_cleanup(BrApp *app) {
   free(app);
 }
 
+static bool execute_quit(const char *arguments, void *user_data) {
+  (void)arguments;
+  BrApp *app = user_data;
+
+  BR_LOG_INFO("Quitting");
+  app->should_shutdown = true;
+  return true;
+}
+
 BrApp *br_app_create(const char *title, int width, int height) {
   assert(title);
   assert(width > 0 && height > 0);
@@ -70,6 +79,12 @@ BrApp *br_app_create(const char *title, int width, int height) {
 
   if (!br_audio_register_command(app->console)) {
     BR_LOG_ERROR("Failed to register volume command");
+    goto error;
+  }
+
+  if (!br_console_register_command(app->console, "quit", "Close the game",
+                                   execute_quit, app)) {
+    BR_LOG_ERROR("Failed to register quit command");
     goto error;
   }
 

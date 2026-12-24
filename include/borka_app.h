@@ -78,6 +78,9 @@ void br_app_destroy(BrApp *app);
  * }
  * @endcode
  *
+ * Typing "quit" in the console ends the loop right away, without a
+ * BR_EVENT_WINDOW_CLOSE that the game could use to keep running.
+ *
  * @param app App to update. Must not be NULL.
  * @return true if the game should go on, false if it should shut down.
  */
