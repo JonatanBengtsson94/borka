@@ -1057,7 +1057,7 @@ static void rgba_to_argb(const uint8_t *src_rgba, uint32_t *dst_argb,
     uint8_t b = src_rgba[offset + 2];
     uint8_t a = src_rgba[offset + 3];
 
-    dst_argb[i] = (a << 24) | (r << 16) | (g << 8) | b;
+    dst_argb[i] = ((uint32_t)a << 24) | (r << 16) | (g << 8) | b;
   }
 }
 
