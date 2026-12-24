@@ -60,12 +60,4 @@ BrVec2 br_tilemap_get_size(const BrTilemap *map);
  */
 const BrTileType *br_tilemap_get_type(const BrTilemap *map, int x, int y);
 
-/**
- * @brief Moves the tile animations forward.
- *
- * @param map Map to update. Must not be NULL.
- * @param delta_time Seconds since the last update.
- */
-void br_tilemap_update(BrTilemap *map, double delta_time);
-
 #endif // BORKA_TILEMAP_H

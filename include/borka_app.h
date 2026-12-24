@@ -27,9 +27,9 @@ typedef struct BrApp {
   BrPhysics *physics;   /**< Moves entities and finds out what they hit. */
   bool should_shutdown; /**< Boolean indicating wether the app should shutdown.
                          */
-  bool paused;          /**< Set by the game to stop the engine from moving
-                           entities. Everything is still drawn, and the game
-                           still has to skip its own updates. */
+  bool paused;          /**< Set by the game to stop the engine from moving and
+                           animating things. Everything is still drawn, and the
+                           game still has to skip its own updates. */
   double delta_time;    /**< Seconds since the last frame, but at most 0.05, so
                            a slow frame slows the game down instead of moving
                            things too far at once. Set by br_app_update(). */
@@ -70,11 +70,12 @@ void br_app_destroy(BrApp *app);
 /**
  * @brief Starts a new frame.
  *
- * Draws what the game has just updated: the tiles of the scene and every entity
- * with a BrRenderable and a BrPosition, seen through the camera. Then waits if
- * the frame was short, to limit the frame rate, sets delta_time and runs what
- * has been typed in the console. Last, it moves entities and finds out what
- * they hit, see borka_physics.h. The main loop of a game is:
+ * Moves the animations forward and draws what the game has just updated: the
+ * tiles of the scene and every entity with a BrRenderable and a BrPosition,
+ * seen through the camera. Then waits if the frame was short, to limit the
+ * frame rate, sets delta_time and runs what has been typed in the console.
+ * Last, it moves entities and finds out what they hit, see borka_physics.h. The
+ * main loop of a game is:
  *
  * @code
  * while (br_app_update(app)) {

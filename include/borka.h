@@ -1,6 +1,7 @@
 #ifndef BORKA_H
 #define BORKA_H
 
+#include "borka_animation.h"
 #include "borka_app.h"
 #include "borka_audio.h"
 #include "borka_camera.h"

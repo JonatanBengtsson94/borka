@@ -1,4 +1,5 @@
 #include "borka_app.h"
+#include "animation/br_animation.h"
 #include "audio/br_audio.h"
 #include "borka_camera.h"
 #include "borka_log.h"
@@ -11,6 +12,7 @@
 #include "render/br_renderer.h"
 #include "scene/br_scene_manager.h"
 #include "system/br_system.h"
+#include "tilemap/br_tilemap.h"
 #include "window/br_window.h"
 
 #define MAX_FPS 500
@@ -133,6 +135,17 @@ error:
 
 void br_app_destroy(BrApp *app) { app_cleanup(app); }
 
+static void update_animations(BrApp *app) {
+  double delta_time = app->delta_time;
+  if (app->paused)
+    delta_time = 0;
+
+  br_animation_update(app->registry, delta_time);
+  BrTilemap *map = br_scene_manager_get_tilemap(app->scene_manager);
+  if (map)
+    br_tilemap_update(map, delta_time);
+}
+
 static void draw_frame(BrApp *app) {
   br_scene_manager_draw_tiles(app->scene_manager, app->renderer,
                               br_camera_get_offset(app->registry));
@@ -153,6 +166,8 @@ bool br_app_update(BrApp *app) {
   // start the game.
   bool is_first = app->frame_start == 0;
   if (!is_first) {
+    // After the game's update, so that what it starts to play is drawn at once.
+    update_animations(app);
     draw_frame(app);
     limit_frame_rate(app->frame_start);
   }

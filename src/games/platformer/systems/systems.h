@@ -12,14 +12,14 @@ void system_gravity(BrRegistry *registry, double delta_time);
 // Keeps the player in the middle of the screen. Does nothing in scenes without
 // a camera.
 void system_camera(BrRegistry *registry);
-void system_animation_select(BrRegistry *registry);
-void system_animation(BrRegistry *registry, double delta_time);
+// Picks what the player's animator plays from how they move.
+void system_animation_select(BrRegistry *registry,
+                             const Animations *animations);
 
 extern BrSystemId SYSTEM_PLAYER_ACTIONS;
 extern BrSystemId SYSTEM_INPUT;
 extern BrSystemId SYSTEM_GRAVITY;
 extern BrSystemId SYSTEM_CAMERA;
-extern BrSystemId SYSTEM_ANIMATION;
 extern BrSystemId SYSTEM_ANIMATION_SELECT;
 
 bool systems_register(BrRegistry *registry);

@@ -17,8 +17,7 @@ typedef struct {
   BrFont font;
 
   struct {
-    BrTexture *paddle;
-    BrTexture *ball;
+    BrTexture *paddle_recoil;
     BrTexture *ball_squash;
     BrTexture *background;
     BrTextureRegion brick_blue;
@@ -28,19 +27,14 @@ typedef struct {
   } textures;
 
   struct {
-    BrTextureRegion brick_blue_break[3];
-    BrTextureRegion brick_red_break[3];
-    BrTextureRegion brick_green_break[3];
-    // Squash after a bounce, ending on the round ball. The offsets keep each
-    // frame centred on the ball's 8x8 collider.
-    BrTextureRegion ball_squash_vertical[3];
-    BrVec2 ball_squash_vertical_offsets[3];
-    BrTextureRegion ball_squash_horizontal[3];
-    BrVec2 ball_squash_horizontal_offsets[3];
-    // The paddle dipping down when hit and springing back. Every frame is the
-    // paddle sprite; only the offsets change.
-    BrTextureRegion paddle_recoil[3];
-    BrVec2 paddle_recoil_offsets[3];
+    BrAnimation brick_blue_break;
+    BrAnimation brick_red_break;
+    BrAnimation brick_green_break;
+    // After a bounce, ending on the round ball.
+    BrAnimation ball_squash_vertical;
+    BrAnimation ball_squash_horizontal;
+    // The paddle dipping down when hit and springing back.
+    BrAnimation paddle_recoil;
   } animations;
 
   struct {

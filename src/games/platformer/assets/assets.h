@@ -2,7 +2,6 @@
 #define ASSETS_H
 
 #include "borka.h"
-#include "components/animator.h"
 #include "constants.h"
 
 typedef struct {
@@ -15,7 +14,10 @@ typedef struct {
 } Textures;
 
 typedef struct {
-  Animation player[ANIMATION_COUNT];
+  BrAnimation player_idle;
+  BrAnimation player_run;
+  BrAnimation player_jump;
+  BrAnimation player_fall;
 } Animations;
 
 typedef struct {

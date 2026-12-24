@@ -16,31 +16,23 @@ static void squash_ball(GameState *game, BrEntity ball, Bounce bounce) {
   if (bounce == BOUNCE_NONE)
     return;
 
-  Animator *a = br_component_get(game->app->registry, COMPONENT_ANIMATOR, ball);
-  assert(a);
-
+  BrAnimator *animator =
+      br_component_get(game->app->registry, BR_COMPONENT_ANIMATOR, ball);
   if (bounce == BOUNCE_VERTICAL) {
-    a->frames = game->animations.ball_squash_vertical;
-    a->offsets = game->animations.ball_squash_vertical_offsets;
+    BR_LOG_TRACE("Squashing ball vertically");
+    br_animator_play(animator, &game->animations.ball_squash_vertical);
   } else {
-    a->frames = game->animations.ball_squash_horizontal;
-    a->offsets = game->animations.ball_squash_horizontal_offsets;
+    BR_LOG_TRACE("Squashing ball horizontally");
+    br_animator_play(animator, &game->animations.ball_squash_horizontal);
   }
-  a->current_frame = 0;
-  a->elapsed_time = 0.0f;
-  a->finished = false;
-  BR_LOG_TRACE("Squashing ball %s",
-               bounce == BOUNCE_VERTICAL ? "vertically" : "horizontally");
 }
 
 // Restarts the paddle's dip, so it gives under the ball.
-static void recoil_paddle(BrRegistry *registry, BrEntity paddle) {
-  Animator *a = br_component_get(registry, COMPONENT_ANIMATOR, paddle);
-  assert(a);
-  a->current_frame = 0;
-  a->elapsed_time = 0.0f;
-  a->finished = false;
+static void recoil_paddle(GameState *game, BrEntity paddle) {
+  BrAnimator *animator =
+      br_component_get(game->app->registry, BR_COMPONENT_ANIMATOR, paddle);
   BR_LOG_TRACE("Paddle recoiling");
+  br_animator_play(animator, &game->animations.paddle_recoil);
 }
 
 static void paddle_hit(BrRegistry *registry, BrEntity ball, BrEntity paddle,
@@ -83,35 +75,26 @@ static void brick_hit(GameState *game, BrEntity brick) {
   assert(brick_data);
   assert(pos);
 
-  BrTextureRegion *frames = NULL;
+  BrAnimator animator = {0};
   switch (brick_data->type) {
   case BRICK_GREEN:
-    frames = game->animations.brick_green_break;
+    animator.animation = &game->animations.brick_green_break;
     break;
   case BRICK_RED:
-    frames = game->animations.brick_red_break;
+    animator.animation = &game->animations.brick_red_break;
     break;
   case BRICK_BLUE:
-    frames = game->animations.brick_blue_break;
+    animator.animation = &game->animations.brick_blue_break;
     break;
   }
 
   BrEntity anim = br_entity_create(game->app->registry);
-  Animator animator = {
-      .frames = frames,
-      .number_of_frames = 3,
-      .current_frame = 0,
-      .frame_time = 0.05f,
-      .elapsed_time = 0.0f,
-      .on_end = ANIMATION_END_DESTROY,
-      .finished = false,
-  };
   BrPosition anim_pos = {.x = pos->x, .y = pos->y};
   BrRenderable anim_ren = {.type = BR_RENDERABLE_TEXTURE_REGION,
-                           .layer = RENDER_LAYER_WORLD,
-                           .region.region = animator.frames[0]};
+                           .layer = RENDER_LAYER_WORLD};
   br_component_add(game->app->registry, anim, BR_COMPONENT_POSITION, &anim_pos);
-  br_component_add(game->app->registry, anim, COMPONENT_ANIMATOR, &animator);
+  br_component_add(game->app->registry, anim, BR_COMPONENT_ANIMATOR,
+                   &animator);
   br_component_add(game->app->registry, anim, BR_COMPONENT_RENDERABLE,
                    &anim_ren);
 
@@ -213,7 +196,7 @@ void system_collision_handling(GameState *game) {
       BR_LOG_TRACE("Ball hit paddle");
       paddle_hit(registry, ball, other, ball_col, other_col);
       squash_ball(game, ball, BOUNCE_VERTICAL);
-      recoil_paddle(registry, other);
+      recoil_paddle(game, other);
       br_sound_play_at_volume(game->sfx.paddle_hit, SFX_VOLUME);
       break;
     case LAYER_WALL:

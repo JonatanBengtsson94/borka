@@ -14,18 +14,14 @@ bool player_create(Game *game, BrVec2 position) {
     return false;
   }
 
-  const Animation *animations = game->assets.animations.player;
-  assert(animations[ANIMATION_IDLE].first_frame.texture);
-
   BrRenderable ren = {
       .type = BR_RENDERABLE_TEXTURE_REGION,
       .layer = RENDER_LAYER_WORLD,
       // The character stands at the bottom centre of its sprite sheet cell.
       .offset = {-(PLAYER_FRAME_SIZE - PLAYER_WIDTH) / 2,
                  -(PLAYER_FRAME_SIZE - PLAYER_HEIGHT)},
-      .region.region = animations[ANIMATION_IDLE].first_frame,
   };
-  Animator animator = {.animations = animations, .current = ANIMATION_IDLE};
+  BrAnimator animator = {.animation = &game->assets.animations.player_idle};
   BrPosition pos = {position.x, position.y};
   BrVelocity vel = {0, 0};
   InputControlled control = {};
@@ -61,7 +57,7 @@ bool player_create(Game *game, BrVec2 position) {
     BR_LOG_ERROR("Failed to add collider component");
     goto error;
   }
-  if (!br_component_add(registry, player, COMPONENT_ANIMATOR, &animator)) {
+  if (!br_component_add(registry, player, BR_COMPONENT_ANIMATOR, &animator)) {
     BR_LOG_ERROR("Failed to add animator component");
     goto error;
   }

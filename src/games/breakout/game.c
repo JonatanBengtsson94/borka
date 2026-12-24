@@ -16,17 +16,19 @@ bool game_init(GameState *game) {
     goto error;
   }
 
-  game->textures.paddle = br_texture_create("assets/textures/paddle.png");
-  if (!game->textures.paddle) {
-    BR_LOG_ERROR("Failed to load paddle texture");
+  game->textures.paddle_recoil =
+      br_texture_create("assets/textures/paddle_recoil.png");
+  if (!game->textures.paddle_recoil) {
+    BR_LOG_ERROR("Failed to load paddle recoil texture");
     goto error;
   }
 
-  game->textures.ball = br_texture_create("assets/textures/ball.png");
-  if (!game->textures.ball) {
-    BR_LOG_ERROR("Failed to load ball texture");
-    goto error;
-  }
+  game->animations.paddle_recoil = (BrAnimation){
+      .first_frame = {.texture = game->textures.paddle_recoil,
+                      .size = {PADDLE_WIDTH, PADDLE_FRAME_HEIGHT}},
+      .frame_count = PADDLE_RECOIL_FRAMES,
+      .frame_time = PADDLE_RECOIL_FRAME_TIME,
+      .on_end = BR_ANIMATION_END_HOLD};
 
   game->textures.ball_squash =
       br_texture_create("assets/textures/ball_squash.png");
@@ -35,36 +37,18 @@ bool game_init(GameState *game) {
     goto error;
   }
 
-  BrTextureRegion ball_rest = {
-      .texture = game->textures.ball, .position = {0, 0}, .size = {8, 8}};
-
   // Flattened, for bounces off something above or below the ball.
-  game->animations.ball_squash_vertical[0] = (BrTextureRegion){
-      .texture = game->textures.ball_squash, .position = {0, 0}, .size = {10, 6}};
-  game->animations.ball_squash_vertical[1] = (BrTextureRegion){
-      .texture = game->textures.ball_squash, .position = {10, 0}, .size = {9, 7}};
-  game->animations.ball_squash_vertical[2] = ball_rest;
-  game->animations.ball_squash_vertical_offsets[0] = (BrVec2){-1, 1};
-  game->animations.ball_squash_vertical_offsets[1] = (BrVec2){-1, 1};
-  game->animations.ball_squash_vertical_offsets[2] = (BrVec2){0, 0};
-
+  game->animations.ball_squash_vertical = (BrAnimation){
+      .first_frame = {.texture = game->textures.ball_squash,
+                      .size = {BALL_FRAME_SIZE, BALL_FRAME_SIZE}},
+      .frame_count = BALL_SQUASH_FRAMES,
+      .frame_time = BALL_SQUASH_FRAME_TIME,
+      .on_end = BR_ANIMATION_END_HOLD};
   // Narrowed, for bounces off something beside the ball.
-  game->animations.ball_squash_horizontal[0] = (BrTextureRegion){
-      .texture = game->textures.ball_squash, .position = {20, 0}, .size = {6, 10}};
-  game->animations.ball_squash_horizontal[1] = (BrTextureRegion){
-      .texture = game->textures.ball_squash, .position = {30, 0}, .size = {7, 9}};
-  game->animations.ball_squash_horizontal[2] = ball_rest;
-  game->animations.ball_squash_horizontal_offsets[0] = (BrVec2){1, -1};
-  game->animations.ball_squash_horizontal_offsets[1] = (BrVec2){1, -1};
-  game->animations.ball_squash_horizontal_offsets[2] = (BrVec2){0, 0};
-
-  BrTextureRegion paddle_region = {.texture = game->textures.paddle,
-                                   .position = {0, 0},
-                                   .size = game->textures.paddle->size};
-  for (int i = 0; i < 3; i++) {
-    game->animations.paddle_recoil[i] = paddle_region;
-    game->animations.paddle_recoil_offsets[i] = (BrVec2){0, 2 - i};
-  }
+  game->animations.ball_squash_horizontal =
+      game->animations.ball_squash_vertical;
+  game->animations.ball_squash_horizontal.first_frame.position.y =
+      BALL_FRAME_SIZE;
 
   game->textures.background =
       br_texture_create("assets/textures/background.png");
@@ -107,41 +91,28 @@ bool game_init(GameState *game) {
     goto error;
   }
 
+  // Each row is a brick breaking, starting with the whole brick.
+  BrVec2 brick_size = {BRICK_WIDTH, BRICK_HEIGHT};
   game->textures.brick_green = (BrTextureRegion){
-      .texture = brick_atlas, .position = {0, 0}, .size = {16, 8}};
+      .texture = brick_atlas, .position = {0, 0}, .size = brick_size};
+  game->textures.brick_red =
+      (BrTextureRegion){.texture = brick_atlas,
+                        .position = {0, BRICK_HEIGHT},
+                        .size = brick_size};
+  game->textures.brick_blue =
+      (BrTextureRegion){.texture = brick_atlas,
+                        .position = {0, 2 * BRICK_HEIGHT},
+                        .size = brick_size};
 
-  game->textures.brick_red = (BrTextureRegion){
-      .texture = brick_atlas, .position = {0, 8}, .size = {16, 8}};
-
-  game->textures.brick_blue = (BrTextureRegion){
-      .texture = brick_atlas, .position = {0, 16}, .size = {16, 8}};
-
-  game->animations.brick_green_break[0] = (BrTextureRegion){
-      .texture = brick_atlas, .position = {0, 0}, .size = {16, 8}};
-
-  game->animations.brick_green_break[1] = (BrTextureRegion){
-      .texture = brick_atlas, .position = {16, 0}, .size = {16, 8}};
-
-  game->animations.brick_green_break[2] = (BrTextureRegion){
-      .texture = brick_atlas, .position = {32, 0}, .size = {16, 8}};
-
-  game->animations.brick_red_break[0] = (BrTextureRegion){
-      .texture = brick_atlas, .position = {0, 8}, .size = {16, 8}};
-
-  game->animations.brick_red_break[1] = (BrTextureRegion){
-      .texture = brick_atlas, .position = {16, 8}, .size = {16, 8}};
-
-  game->animations.brick_red_break[2] = (BrTextureRegion){
-      .texture = brick_atlas, .position = {32, 8}, .size = {16, 8}};
-
-  game->animations.brick_blue_break[0] = (BrTextureRegion){
-      .texture = brick_atlas, .position = {0, 16}, .size = {16, 8}};
-
-  game->animations.brick_blue_break[1] = (BrTextureRegion){
-      .texture = brick_atlas, .position = {16, 16}, .size = {16, 8}};
-
-  game->animations.brick_blue_break[2] = (BrTextureRegion){
-      .texture = brick_atlas, .position = {32, 16}, .size = {16, 8}};
+  BrAnimation brick_break = {.frame_count = BRICK_BREAK_FRAMES,
+                             .frame_time = BRICK_BREAK_FRAME_TIME,
+                             .on_end = BR_ANIMATION_END_DESTROY};
+  brick_break.first_frame = game->textures.brick_green;
+  game->animations.brick_green_break = brick_break;
+  brick_break.first_frame = game->textures.brick_red;
+  game->animations.brick_red_break = brick_break;
+  brick_break.first_frame = game->textures.brick_blue;
+  game->animations.brick_blue_break = brick_break;
 
   game->sfx.paddle_hit = br_sound_create("assets/sfx/paddle.flac");
   if (!game->sfx.paddle_hit) {
@@ -189,10 +160,8 @@ error:
 }
 
 void game_shutdown(GameState *game) {
-  if (game->textures.paddle)
-    br_texture_destroy(game->textures.paddle);
-  if (game->textures.ball)
-    br_texture_destroy(game->textures.ball);
+  if (game->textures.paddle_recoil)
+    br_texture_destroy(game->textures.paddle_recoil);
   if (game->textures.ball_squash)
     br_texture_destroy(game->textures.ball_squash);
   if (game->textures.background)
@@ -260,7 +229,6 @@ void game_update(GameState *game, double delta_time) {
   if (game->app->paused)
     return;
 
-  system_animation(game->app->registry, delta_time);
   system_trail(game->app->registry);
   system_player_movement(game->app->registry);
 }

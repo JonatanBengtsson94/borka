@@ -13,6 +13,7 @@
 - Layered 2D rendering with per-layer offsets.
 - Built-in components for position, rendering and a camera that can follow something.
 - Movement and collisions, between entities and with tile maps.
+- Animations from sprite sheets.
 - Entity-Component-System (ECS) architecture.
 - Bitmap font rendering with per-font character sets.
 - Asynchronous audio playback with mixing and looping.
@@ -277,6 +278,7 @@ registers its own:
 | `BrVelocity` | `BR_COMPONENT_VELOCITY` | How fast it moves |
 | `BrCollider` | `BR_COMPONENT_COLLIDER` | The space it takes up, and what it collides with |
 | `BrRenderable` | `BR_COMPONENT_RENDERABLE` | How it looks: a texture, a part of one, a rectangle or text |
+| `BrAnimator` | `BR_COMPONENT_ANIMATOR` | Which animation it plays |
 | `BrCamera` | `BR_COMPONENT_CAMERA` | Shows the part of the world at its `BrPosition` |
 
 The engine draws every entity with a `BrRenderable` and a `BrPosition`, and the
@@ -316,6 +318,27 @@ The engine has no gravity, so a game that needs it adds to the `BrVelocity` in
 its update. Set `paused` in the `BrApp` to stop everything from moving. See
 `include/borka_physics.h`.
 
+### Animations
+
+A `BrAnimation` is a row of equally big frames in a texture. An entity with a
+`BrAnimator` and a `BrRenderable` of type `BR_RENDERABLE_TEXTURE_REGION` plays
+one, and the engine moves it forward and picks the frame to draw:
+
+```c
+// Has to outlive the entities that play it, so keep it with the game's textures.
+animations->run = (BrAnimation){
+    .first_frame = {.texture = player, .position = {0, 48}, .size = {48, 48}},
+    .frame_count = 8,
+    .frame_time = 0.08f,
+    .on_end = BR_ANIMATION_END_LOOP};
+
+br_animator_play(animator, &animations->run);
+```
+
+`on_end` can also hold the last frame, or destroy the entity for effects that are
+only shown once. Animations stop while the `BrApp` is paused. See
+`include/borka_animation.h`.
+
 ### Adding a new game
 
 1. Create `src/games/mygame` and add your source files there
@@ -325,8 +348,8 @@ GAME_OUT = mygame
 GAME_SRC = $(shell find src/games/mygame -name '*.c')
 ```
 3. Create a `BrApp` and run the main loop. The engine draws each frame, moves
-   entities, limits the frame rate, reads the console and handles closing and
-   resizing the window:
+   and animates entities, limits the frame rate, reads the console and handles
+   closing and resizing the window:
 ```c
 while (br_app_update(app)) {
   BrEvent event;

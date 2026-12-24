@@ -7,6 +7,7 @@
 
 extern BrSystemId BR_SYSTEM_MOVEMENT;
 extern BrSystemId BR_SYSTEM_COLLISION;
+extern BrSystemId BR_SYSTEM_ANIMATION;
 extern BrSystemId BR_SYSTEM_RENDER;
 extern BrSystemId BR_SYSTEM_CAMERA;
 

@@ -134,6 +134,56 @@ typedef struct {
 } BrRenderable;
 
 /**
+ * @brief What an animation does after its last frame.
+ */
+typedef enum {
+  BR_ANIMATION_END_LOOP,    /**< Starts over from the first frame. */
+  BR_ANIMATION_END_HOLD,    /**< Stays on the last frame. */
+  BR_ANIMATION_END_DESTROY, /**< Destroys the entity, for effects that are only
+                               shown once. */
+} BrAnimationEnd;
+
+/**
+ * @brief A row of equally big frames in a texture.
+ *
+ * Can be shared by any number of entities.
+ */
+typedef struct {
+  BrTextureRegion first_frame; /**< The other frames follow to the right. Its
+                                  texture must not be NULL. */
+  int frame_count;             /**< Must be positive. */
+  float frame_time;            /**< Seconds per frame. Must be positive. */
+  BrAnimationEnd on_end;       /**< What happens after the last frame. */
+} BrAnimation;
+
+/**
+ * @brief Plays an animation on an entity.
+ *
+ * Every entity that also has a BrRenderable is animated by br_app_update(),
+ * right before it is drawn. The type of the BrRenderable has to be
+ * BR_RENDERABLE_TEXTURE_REGION. The engine sets its region, so a game doesn't
+ * have to.
+ *
+ * Set animation to play one from the start when the entity is created, and use
+ * br_animator_play() to change it later. An entity that shouldn't be animated
+ * yet can rest on the last frame:
+ *
+ * @code
+ * BrAnimator animator = {.animation = &animations->hurt,
+ *                        .current_frame = animations->hurt.frame_count - 1,
+ *                        .finished = true};
+ * @endcode
+ */
+typedef struct {
+  const BrAnimation *animation; /**< Borrowed, and has to outlive the entity.
+                                   Must not be NULL. */
+  int current_frame;            /**< Counted from 0. */
+  float elapsed_time;           /**< Seconds spent on the current frame. */
+  bool finished;                /**< Whether the last frame has been shown.
+                                   Never set when looping. */
+} BrAnimator;
+
+/**
  * @brief Shows a part of the world on the screen.
  *
  * The entity's BrPosition is the part of the world that is in the upper-left
@@ -152,6 +202,8 @@ extern BrComponentTypeId BR_COMPONENT_VELOCITY;
 extern BrComponentTypeId BR_COMPONENT_COLLIDER;
 /** @brief Type of BrRenderable. */
 extern BrComponentTypeId BR_COMPONENT_RENDERABLE;
+/** @brief Type of BrAnimator. */
+extern BrComponentTypeId BR_COMPONENT_ANIMATOR;
 /** @brief Type of BrCamera. */
 extern BrComponentTypeId BR_COMPONENT_CAMERA;
 

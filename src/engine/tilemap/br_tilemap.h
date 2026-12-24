@@ -25,6 +25,9 @@ void br_tilemap_destroy(BrTilemap *map);
 // In pixels.
 int br_tilemap_get_tile_size(const BrTilemap *map);
 
+// Moves the tile animations forward.
+void br_tilemap_update(BrTilemap *map, double delta_time);
+
 // The position is where on the screen the upper-left corner of the map is.
 void br_tilemap_draw(const BrTilemap *map, BrRenderer *renderer, int layer,
                      BrVec2 position);

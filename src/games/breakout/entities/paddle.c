@@ -7,7 +7,6 @@
 bool paddle_create(GameState *game, BrVec2 position) {
   assert(game);
   BrRegistry *registry = game->app->registry;
-  BrTexture *texture = game->textures.paddle;
 
   BrEntity paddle = br_entity_create(registry);
   if (paddle == BR_INVALID_ENTITY)
@@ -15,22 +14,15 @@ bool paddle_create(GameState *game, BrVec2 position) {
 
   BrPosition paddle_pos = {position.x, position.y};
   BrVelocity paddle_vel = {0, 0};
-  // A region, as the recoil animation sets the sprite through its frames.
-  BrRenderable paddle_sprite = {
-      .type = BR_RENDERABLE_TEXTURE_REGION,
-      .layer = RENDER_LAYER_WORLD,
-      .region.region = game->animations.paddle_recoil[2]};
-  // Idle until the ball hits the paddle, resting on the undipped frame.
-  Animator paddle_recoil = {.frames = game->animations.paddle_recoil,
-                            .offsets = game->animations.paddle_recoil_offsets,
-                            .number_of_frames = 3,
-                            .current_frame = 2,
-                            .frame_time = PADDLE_RECOIL_FRAME_TIME,
-                            .on_end = ANIMATION_END_HOLD,
-                            .finished = true};
+  BrRenderable paddle_sprite = {.type = BR_RENDERABLE_TEXTURE_REGION,
+                                .layer = RENDER_LAYER_WORLD};
+  // Rests on the undipped paddle until the ball hits it.
+  BrAnimator paddle_animator = {.animation = &game->animations.paddle_recoil,
+                                .current_frame = PADDLE_RECOIL_FRAMES - 1,
+                                .finished = true};
   InputControlled paddle_input_control = {false, false};
   MovementConfig paddle_movement_conf = {PADDLE_SPEED};
-  BrCollider paddle_col = {.size = {texture->size.x, 1},
+  BrCollider paddle_col = {.size = {PADDLE_WIDTH, 1},
                            .layer = LAYER_PADDLE};
   br_component_add(registry, paddle, BR_COMPONENT_POSITION, &paddle_pos);
   br_component_add(registry, paddle, BR_COMPONENT_VELOCITY, &paddle_vel);
@@ -40,6 +32,6 @@ bool paddle_create(GameState *game, BrVec2 position) {
   br_component_add(registry, paddle, COMPONENT_MOVEMENT_CONFIG,
                    &paddle_movement_conf);
   br_component_add(registry, paddle, BR_COMPONENT_COLLIDER, &paddle_col);
-  br_component_add(registry, paddle, COMPONENT_ANIMATOR, &paddle_recoil);
+  br_component_add(registry, paddle, BR_COMPONENT_ANIMATOR, &paddle_animator);
   return true;
 }

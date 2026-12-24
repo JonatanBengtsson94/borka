@@ -7,11 +7,9 @@
 void system_input(GameState *game, BrEvent e);
 void system_player_movement(BrRegistry *registry);
 void system_collision_handling(GameState *game);
-void system_animation(BrRegistry *registry, double delta_time);
 void system_trail(BrRegistry *registry);
 
 extern BrSystemId SYSTEM_INPUT;
-extern BrSystemId SYSTEM_ANIMATION;
 extern BrSystemId SYSTEM_PLAYER_MOVEMENT;
 extern BrSystemId SYSTEM_TRAIL;
 

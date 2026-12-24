@@ -2,7 +2,6 @@
 
 BrComponentTypeId COMPONENT_MOVEMENT_CONFIG = BR_INVALID_COMPONENT_TYPE;
 BrComponentTypeId COMPONENT_INPUT_CONTROLLED = BR_INVALID_COMPONENT_TYPE;
-BrComponentTypeId COMPONENT_ANIMATOR = BR_INVALID_COMPONENT_TYPE;
 BrComponentTypeId COMPONENT_BRICK = BR_INVALID_COMPONENT_TYPE;
 BrComponentTypeId COMPONENT_TRAIL = BR_INVALID_COMPONENT_TYPE;
 
@@ -11,14 +10,11 @@ bool components_register(BrRegistry *registry) {
       br_component_register(registry, sizeof(MovementConfig));
   COMPONENT_INPUT_CONTROLLED =
       br_component_register(registry, sizeof(InputControlled));
-  COMPONENT_ANIMATOR = br_component_register(registry, sizeof(Animator));
   COMPONENT_BRICK = br_component_register(registry, sizeof(Brick));
   COMPONENT_TRAIL = br_component_register(registry, sizeof(Trail));
 
   BrComponentTypeId ids[] = {COMPONENT_MOVEMENT_CONFIG,
-                             COMPONENT_INPUT_CONTROLLED,
-                             COMPONENT_ANIMATOR,
-                             COMPONENT_BRICK,
+                             COMPONENT_INPUT_CONTROLLED, COMPONENT_BRICK,
                              COMPONENT_TRAIL};
 
   size_t length = sizeof(ids) / sizeof(BrComponentTypeId);

@@ -3,13 +3,11 @@
 
 #include "borka.h"
 
-#include "animator.h"
 #include "brick.h"
 #include "input_controlled.h"
 #include "movement_config.h"
 #include "trail.h"
 
-extern BrComponentTypeId COMPONENT_ANIMATOR;
 extern BrComponentTypeId COMPONENT_TRAIL;
 extern BrComponentTypeId COMPONENT_MOVEMENT_CONFIG;
 extern BrComponentTypeId COMPONENT_INPUT_CONTROLLED;

@@ -49,34 +49,34 @@ bool assets_load(Assets *assets) {
 
   // Each row of the sprite sheet is one animation.
   BrVec2 frame_size = {PLAYER_FRAME_SIZE, PLAYER_FRAME_SIZE};
-  assets->animations.player[ANIMATION_IDLE] =
-      (Animation){.first_frame = {.texture = assets->textures.player_texture,
-                                  .position = {0, 0},
-                                  .size = frame_size},
-                  .number_of_frames = PLAYER_IDLE_FRAMES,
-                  .frame_time = PLAYER_IDLE_FRAME_TIME,
-                  .on_end = ANIMATION_END_LOOP};
-  assets->animations.player[ANIMATION_RUN] =
-      (Animation){.first_frame = {.texture = assets->textures.player_texture,
-                                  .position = {0, PLAYER_FRAME_SIZE},
-                                  .size = frame_size},
-                  .number_of_frames = PLAYER_RUN_FRAMES,
-                  .frame_time = PLAYER_RUN_FRAME_TIME,
-                  .on_end = ANIMATION_END_LOOP};
-  assets->animations.player[ANIMATION_JUMP] =
-      (Animation){.first_frame = {.texture = assets->textures.player_texture,
-                                  .position = {0, 3 * PLAYER_FRAME_SIZE},
-                                  .size = frame_size},
-                  .number_of_frames = PLAYER_JUMP_FRAMES,
-                  .frame_time = PLAYER_JUMP_FRAME_TIME,
-                  .on_end = ANIMATION_END_HOLD};
-  assets->animations.player[ANIMATION_FALL] =
-      (Animation){.first_frame = {.texture = assets->textures.player_texture,
-                                  .position = {0, 4 * PLAYER_FRAME_SIZE},
-                                  .size = frame_size},
-                  .number_of_frames = PLAYER_FALL_FRAMES,
-                  .frame_time = PLAYER_FALL_FRAME_TIME,
-                  .on_end = ANIMATION_END_HOLD};
+  assets->animations.player_idle = (BrAnimation){
+      .first_frame = {.texture = assets->textures.player_texture,
+                      .position = {0, 0},
+                      .size = frame_size},
+      .frame_count = PLAYER_IDLE_FRAMES,
+      .frame_time = PLAYER_IDLE_FRAME_TIME,
+      .on_end = BR_ANIMATION_END_LOOP};
+  assets->animations.player_run = (BrAnimation){
+      .first_frame = {.texture = assets->textures.player_texture,
+                      .position = {0, PLAYER_FRAME_SIZE},
+                      .size = frame_size},
+      .frame_count = PLAYER_RUN_FRAMES,
+      .frame_time = PLAYER_RUN_FRAME_TIME,
+      .on_end = BR_ANIMATION_END_LOOP};
+  assets->animations.player_jump = (BrAnimation){
+      .first_frame = {.texture = assets->textures.player_texture,
+                      .position = {0, 3 * PLAYER_FRAME_SIZE},
+                      .size = frame_size},
+      .frame_count = PLAYER_JUMP_FRAMES,
+      .frame_time = PLAYER_JUMP_FRAME_TIME,
+      .on_end = BR_ANIMATION_END_HOLD};
+  assets->animations.player_fall = (BrAnimation){
+      .first_frame = {.texture = assets->textures.player_texture,
+                      .position = {0, 4 * PLAYER_FRAME_SIZE},
+                      .size = frame_size},
+      .frame_count = PLAYER_FALL_FRAMES,
+      .frame_time = PLAYER_FALL_FRAME_TIME,
+      .on_end = BR_ANIMATION_END_HOLD};
   BR_LOG_TRACE("Set up player animations");
 
   assets->textures.ground_texture =
