@@ -95,7 +95,7 @@ What each `BUILD` changes:
 |---|---|---|---|
 | `debug` | debug | on | debug symbols |
 | `trace` | trace | on | debug symbols |
-| `release` | warning | off | `-O3` and link-time optimization, symbols stripped |
+| `release` | info | off | `-O3` and link-time optimization, symbols stripped |
 
 `debug` and `trace` builds read assets straight from `assets/<GAME>`, so changes
 to them don't need a rebuild. `release` builds get their own copy.
@@ -138,9 +138,6 @@ Games with a `BrApp` read commands from the terminal they were started from. Typ
 
 Variables are whole numbers with a minimum and maximum, and values outside that
 range are rejected. Changes last until the game is closed.
-
-Replies are printed as info logs, so `release` builds run commands without
-showing any reply except warnings and errors.
 
 Games add their own variables and commands with `br_console_register_int` and
 `br_console_register_command`. See `include/borka_console.h`.

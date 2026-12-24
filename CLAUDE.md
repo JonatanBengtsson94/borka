@@ -1,4 +1,8 @@
 - Always add sufficent debug and trace logs when developing new functionality.
+- Pick the log level by who needs the message. Release builds keep info and above.
+  - Info: replies to something typed in the console, and what you would want in a player's bug report (which audio device was opened, which scene was switched to). Never every frame.
+  - Debug: what only a developer needs, such as things being created, destroyed, registered or loaded.
+  - Trace: what happens every frame, or for every input or entity.
 - Always add doxygen style comments when adding to the public facing api (prefixed borka_)
 - Do not use the ternary operator (`a ? b : c`), use if statements instead.
 - Do not write comments that repeat what the code or a name already says (`ANIMATION_JUMP, // On the way up`). Only comment what the code can't tell: why something is done, units, or a non-obvious constraint.

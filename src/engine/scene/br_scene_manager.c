@@ -55,10 +55,7 @@ static bool execute_scene(const char *arguments, void *user_data) {
   if (strcmp(arguments, "list") == 0)
     return br_directory_visit(SCENE_DIR, log_scene_file, manager);
 
-  if (!br_scene_manager_load(manager, arguments))
-    return false;
-  BR_LOG_INFO("Switching to scene %s", arguments);
-  return true;
+  return br_scene_manager_load(manager, arguments);
 }
 
 // --- PUBLIC API ---
@@ -146,8 +143,7 @@ const BrScene *br_scene_manager_poll(BrSceneManager *manager) {
   if (!manager->has_next)
     return NULL;
 
-  BR_LOG_DEBUG("Switching from scene \"%s\" to \"%s\"", manager->scene.name,
-               manager->next.name);
+  BR_LOG_INFO("Switching to scene \"%s\"", manager->next.name);
   destroy_entities(manager->registry);
   br_scene_destroy(&manager->scene);
   manager->scene = manager->next;

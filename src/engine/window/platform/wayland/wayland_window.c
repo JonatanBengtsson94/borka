@@ -271,7 +271,7 @@ BrWindow *br_window_create(const char *title, int width, int height) {
     window_cleanup(window);
     return NULL;
   }
-  BR_LOG_INFO("Connection to Wayland display established");
+  BR_LOG_DEBUG("Connection to Wayland display established");
 
   window->wl_registry = wl_display_get_registry(window->wl_display);
   if (!window->wl_registry) {
@@ -336,12 +336,12 @@ BrWindow *br_window_create(const char *title, int width, int height) {
 
   wl_surface_commit(window->wl_surface);
 
-  BR_LOG_INFO("Window instance created");
+  BR_LOG_DEBUG("Window instance created");
   return window;
 }
 
 void br_window_destroy(BrWindow *window) {
-  BR_LOG_INFO("Window instance destroyed");
+  BR_LOG_DEBUG("Window instance destroyed");
   if (!window) {
     return;
   }

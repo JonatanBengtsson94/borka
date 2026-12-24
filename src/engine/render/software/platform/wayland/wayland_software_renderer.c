@@ -62,7 +62,7 @@ static void scale_render_target(const int *source_pixels, int *target_pixels,
 }
 
 void br_renderer_destroy(struct BrRenderer *renderer) {
-  BR_LOG_INFO("Software renderer destroyed");
+  BR_LOG_DEBUG("Software renderer destroyed");
   if (!renderer) {
     return;
   }
@@ -125,7 +125,8 @@ struct BrRenderer *br_renderer_create(struct BrWindow *window) {
     goto error;
   }
 
-  BR_LOG_INFO("Software renderer created");
+  BR_LOG_INFO("Rendering with the Wayland software renderer at %dx%d",
+              renderer->game_dimensions.x, renderer->game_dimensions.y);
   return renderer;
 
 error:

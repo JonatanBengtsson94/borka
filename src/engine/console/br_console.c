@@ -48,7 +48,6 @@ static const Command *find_command(const BrConsole *console,
 }
 
 static void log_var(const BrConsoleInt *var) {
-  (void)var; // Info logs are compiled out in release builds.
   BR_LOG_INFO("%s = %d (default %d, min %d, max %d) - %s", var->name,
               var->value, var->default_value, var->min, var->max,
               var->description);

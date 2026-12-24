@@ -61,7 +61,7 @@ void _br_logger_message(BrLogLevel level, const char *format, ...);
  * @def BR_LOG_INFO(format, ...)
  * @brief Logs an info-level message (if LOG_LEVEL_MIN <= INFO).
  */
-#if BR_LL_DEBUG >= BR_LOG_LEVEL_MIN
+#if BR_LL_INFO >= BR_LOG_LEVEL_MIN
 #define BR_LOG_INFO(...) _br_logger_message(BR_LOG_LEVEL_INFO, __VA_ARGS__)
 #else
 #define BR_LOG_INFO(...) ((void)0)

@@ -218,7 +218,7 @@ bool br_audio_init() {
   }
 
   audio_thread.initialized = true;
-  BR_LOG_INFO("Initialized audio system");
+  BR_LOG_DEBUG("Initialized audio system");
   snd_pcm_hw_params_free(params);
   return true;
 
