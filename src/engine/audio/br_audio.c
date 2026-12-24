@@ -15,6 +15,40 @@ static void cleanup(BrSound *sound) {
   }
 }
 
+static bool execute_volume(const char *arguments, void *user_data) {
+  (void)user_data;
+
+  if (arguments[0] == '\0') {
+    BR_LOG_INFO("volume = %d (min %d, max %d)", br_audio_get_volume(),
+                BR_AUDIO_VOLUME_MIN, BR_AUDIO_VOLUME_MAX);
+    return true;
+  }
+
+  char *end;
+  long volume = strtol(arguments, &end, 10);
+  if (end == arguments || *end != '\0') {
+    BR_LOG_WARN("Invalid volume: \"%s\" is not a whole number", arguments);
+    return false;
+  }
+  if (volume < BR_AUDIO_VOLUME_MIN || volume > BR_AUDIO_VOLUME_MAX) {
+    BR_LOG_WARN("Invalid volume: %s is not between %d and %d", arguments,
+                BR_AUDIO_VOLUME_MIN, BR_AUDIO_VOLUME_MAX);
+    return false;
+  }
+
+  BR_LOG_INFO("volume = %ld (was %d)", volume, br_audio_get_volume());
+  br_audio_set_volume(volume);
+  return true;
+}
+
+bool br_audio_register_command(BrConsole *console) {
+  assert(console);
+  return br_console_register_command(
+      console, "volume",
+      "\"volume\" shows the volume, \"volume <0-100>\" sets it",
+      execute_volume, NULL);
+}
+
 void br_sound_destroy(BrSound *sound) {
   // The mixer holds raw pointers to sounds, so any voice still playing this
   // one has to be stopped before the samples go away.

@@ -68,6 +68,11 @@ BrApp *br_app_create(const char *title, int width, int height) {
     goto error;
   }
 
+  if (!br_audio_register_command(app->console)) {
+    BR_LOG_ERROR("Failed to register volume command");
+    goto error;
+  }
+
   app->scene_manager = br_scene_manager_create(app->registry, app->console);
   if (!app->scene_manager) {
     BR_LOG_ERROR("Failed to create scene manager");

@@ -1,5 +1,6 @@
 #include "pch.h"
 
+#include "audio/br_audio.h"
 #include "borka_audio.h"
 #include "borka_log.h"
 #include <alsa/asoundlib.h>
@@ -29,6 +30,7 @@ typedef struct {
   bool initialized;
   bool shutdown;
   Voice voices[MAX_VOICES];
+  int volume; // Percent.
   snd_pcm_t *pcm;
 } AudioThread;
 
@@ -54,7 +56,8 @@ static bool open_pcm() {
 
 // Sums every active voice into out and advances them. Samples are unsigned
 // with 128 as silence, so they are mixed around that midpoint and clamped
-// back into range. Must be called with the mutex held.
+// back into range. The volume is applied before clamping, so that turning it
+// down also removes clipping. Must be called with the mutex held.
 static void mix_period(uint8_t *out, uint32_t frames) {
   int32_t mixed[PERIOD_FRAMES] = {0};
 
@@ -92,7 +95,8 @@ static void mix_period(uint8_t *out, uint32_t frames) {
   }
 
   for (uint32_t frame = 0; frame < frames; frame++) {
-    int32_t sample = mixed[frame] + 128;
+    int32_t sample =
+        mixed[frame] * audio_thread.volume / BR_AUDIO_VOLUME_MAX + 128;
     if (sample < 0)
       sample = 0;
     else if (sample > 255)
@@ -140,6 +144,7 @@ bool br_audio_init() {
   pthread_mutex_init(&audio_thread.mutex, NULL);
   audio_thread.shutdown = false;
   memset(audio_thread.voices, 0, sizeof(audio_thread.voices));
+  audio_thread.volume = BR_AUDIO_VOLUME_MAX;
 
   snd_pcm_hw_params_t *params;
 
@@ -240,6 +245,25 @@ void br_audio_shutdown() {
 
   snd_config_update_free_global();
   audio_thread.initialized = false;
+}
+
+void br_audio_set_volume(int volume) {
+  assert(audio_thread.initialized);
+  assert(volume >= BR_AUDIO_VOLUME_MIN && volume <= BR_AUDIO_VOLUME_MAX);
+
+  pthread_mutex_lock(&audio_thread.mutex);
+  audio_thread.volume = volume;
+  pthread_mutex_unlock(&audio_thread.mutex);
+  BR_LOG_DEBUG("Audio volume set to %d%%", volume);
+}
+
+int br_audio_get_volume(void) {
+  assert(audio_thread.initialized);
+
+  pthread_mutex_lock(&audio_thread.mutex);
+  int volume = audio_thread.volume;
+  pthread_mutex_unlock(&audio_thread.mutex);
+  return volume;
 }
 
 static void start_voice(BrSound *sound, float volume, bool looping) {
