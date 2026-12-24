@@ -6,6 +6,7 @@
 #include "borka_math.h"
 #include "borka_texture.h"
 #include <stdbool.h>
+#include <stdint.h>
 
 /**
  * @file
@@ -24,6 +25,57 @@ typedef struct {
   float x; /**< Pixels from the left. */
   float y; /**< Pixels from the top. */
 } BrPosition;
+
+/**
+ * @brief How fast an entity moves, in pixels per second.
+ *
+ * Every entity that also has a BrPosition is moved by br_app_update(), before
+ * the game's own update. See borka_physics.h.
+ */
+typedef struct {
+  float vx; /**< Positive is right. */
+  float vy; /**< Positive is down. */
+} BrVelocity;
+
+/**
+ * @brief Sides of a BrCollider, as bits that can be combined.
+ */
+typedef enum {
+  BR_SIDE_LEFT = 1 << 0,
+  BR_SIDE_RIGHT = 1 << 1,
+  BR_SIDE_TOP = 1 << 2,
+  BR_SIDE_BOTTOM = 1 << 3,
+} BrSide;
+
+/**
+ * @brief The space an entity takes up, and what it collides with.
+ *
+ * The space starts at the entity's BrPosition. What an entity collides with is
+ * decided by layers, which are bits that the game gives a meaning:
+ *
+ * @code
+ * enum { LAYER_PLAYER = 1 << 0, LAYER_COIN = 1 << 1, LAYER_GROUND = 1 << 2 };
+ *
+ * BrCollider player = {.size = {16, 32},
+ *                      .layer = LAYER_PLAYER,
+ *                      .mask = LAYER_COIN,
+ *                      .solid_mask = LAYER_GROUND};
+ * @endcode
+ *
+ * Tiles have a layer too, see BrTileType. The masks only matter to the entity
+ * that has them. If both should know about a hit, both need the other's layer
+ * in their mask.
+ */
+typedef struct {
+  BrVec2 size;        /**< Width and height in pixels. */
+  uint8_t layer;      /**< The layer it is on. */
+  uint8_t mask;       /**< Layers it gets a BrHit for. */
+  uint8_t solid_mask; /**< Layers it can't move into. It is pushed out, and its
+                         BrVelocity in that direction is set to 0. */
+  uint8_t touching;   /**< The BrSide bits that something solid pushed on this
+                         frame. Only set while the entity moves into it, which
+                         gravity does with the ground. Set by the engine. */
+} BrCollider;
 
 /**
  * @brief Describes what a BrRenderable draws.
@@ -94,6 +146,10 @@ typedef struct {
 
 /** @brief Type of BrPosition. */
 extern BrComponentTypeId BR_COMPONENT_POSITION;
+/** @brief Type of BrVelocity. */
+extern BrComponentTypeId BR_COMPONENT_VELOCITY;
+/** @brief Type of BrCollider. */
+extern BrComponentTypeId BR_COMPONENT_COLLIDER;
 /** @brief Type of BrRenderable. */
 extern BrComponentTypeId BR_COMPONENT_RENDERABLE;
 /** @brief Type of BrCamera. */

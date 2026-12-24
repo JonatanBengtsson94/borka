@@ -65,7 +65,6 @@ typedef struct {
   // only borrow their string, so it has to outlive the scene.
   char score_text[32];
   char highscore_text[32];
-  bool is_paused;
   bool game_over;
 } GameState;
 

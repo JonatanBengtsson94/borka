@@ -1,3 +1,4 @@
+#include "collision_layer.h"
 #include "components/components.h"
 #include "constants.h"
 #include "entities.h"
@@ -26,13 +27,14 @@ bool player_create(Game *game, BrVec2 position) {
   };
   Animator animator = {.animations = animations, .current = ANIMATION_IDLE};
   BrPosition pos = {position.x, position.y};
-  Velocity vel = {0, 0};
+  BrVelocity vel = {0, 0};
   InputControlled control = {};
-  Body body = {};
+  Gravity gravity = {.scale = 1};
   Facing facing = {.left = false};
-  Collider collider = {.size = {PLAYER_WIDTH, PLAYER_HEIGHT},
-                       .layer = LAYER_PLAYER,
-                       .mask = LAYER_DEATHZONE | LAYER_TERRAIN};
+  BrCollider collider = {.size = {PLAYER_WIDTH, PLAYER_HEIGHT},
+                         .layer = LAYER_PLAYER,
+                         .mask = LAYER_DEATHZONE,
+                         .solid_mask = LAYER_TERRAIN};
 
   if (!br_component_add(registry, player, BR_COMPONENT_POSITION, &pos)) {
     BR_LOG_ERROR("Failed to add position component");
@@ -42,7 +44,7 @@ bool player_create(Game *game, BrVec2 position) {
     BR_LOG_ERROR("Failed to add renderable component");
     goto error;
   }
-  if (!br_component_add(registry, player, COMPONENT_VELOCITY, &vel)) {
+  if (!br_component_add(registry, player, BR_COMPONENT_VELOCITY, &vel)) {
     BR_LOG_ERROR("Failed to add velocity component");
     goto error;
   }
@@ -51,11 +53,11 @@ bool player_create(Game *game, BrVec2 position) {
     BR_LOG_ERROR("Failed to add input controlled component");
     goto error;
   }
-  if (!br_component_add(registry, player, COMPONENT_BODY, &body)) {
-    BR_LOG_ERROR("Failed to add body component");
+  if (!br_component_add(registry, player, COMPONENT_GRAVITY, &gravity)) {
+    BR_LOG_ERROR("Failed to add gravity component");
     goto error;
   }
-  if (!br_component_add(registry, player, COMPONENT_COLLIDER, &collider)) {
+  if (!br_component_add(registry, player, BR_COMPONENT_COLLIDER, &collider)) {
     BR_LOG_ERROR("Failed to add collider component");
     goto error;
   }

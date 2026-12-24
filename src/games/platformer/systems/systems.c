@@ -3,42 +3,33 @@
 
 BrSystemId SYSTEM_INPUT = BR_INVALID_SYSTEM_ID;
 BrSystemId SYSTEM_PLAYER_ACTIONS = BR_INVALID_SYSTEM_ID;
-BrSystemId SYSTEM_MOVEMENT = BR_INVALID_SYSTEM_ID;
 BrSystemId SYSTEM_GRAVITY = BR_INVALID_SYSTEM_ID;
-BrSystemId SYSTEM_COLLISION_DETECTION = BR_INVALID_SYSTEM_ID;
 BrSystemId SYSTEM_CAMERA = BR_INVALID_SYSTEM_ID;
 BrSystemId SYSTEM_ANIMATION = BR_INVALID_SYSTEM_ID;
 BrSystemId SYSTEM_ANIMATION_SELECT = BR_INVALID_SYSTEM_ID;
 
 bool systems_register(BrRegistry *registry) {
-  BrComponentTypeId movement_required[] = {BR_COMPONENT_POSITION,
-                                           COMPONENT_VELOCITY};
   BrComponentTypeId input_required[] = {COMPONENT_INPUT_CONTROLLED};
-  BrComponentTypeId player_actions_required[] = {COMPONENT_INPUT_CONTROLLED,
-                                                 COMPONENT_VELOCITY,
-                                                 COMPONENT_FACING,
-                                                 COMPONENT_BODY};
-  BrComponentTypeId gravity_required[] = {COMPONENT_BODY, COMPONENT_VELOCITY};
-  BrComponentTypeId collision_detection_required[] = {BR_COMPONENT_POSITION,
-                                                      COMPONENT_COLLIDER};
-  BrComponentTypeId camera_required[] = {
-      COMPONENT_INPUT_CONTROLLED, BR_COMPONENT_POSITION, COMPONENT_COLLIDER};
+  BrComponentTypeId player_actions_required[] = {
+      COMPONENT_INPUT_CONTROLLED, BR_COMPONENT_VELOCITY, COMPONENT_FACING,
+      BR_COMPONENT_COLLIDER};
+  BrComponentTypeId gravity_required[] = {COMPONENT_GRAVITY,
+                                          BR_COMPONENT_VELOCITY};
+  BrComponentTypeId camera_required[] = {COMPONENT_INPUT_CONTROLLED,
+                                         BR_COMPONENT_POSITION,
+                                         BR_COMPONENT_COLLIDER};
   BrComponentTypeId animation_required[] = {COMPONENT_ANIMATOR,
                                             BR_COMPONENT_RENDERABLE};
   BrComponentTypeId animation_select_required[] = {
-      COMPONENT_FACING, COMPONENT_VELOCITY, COMPONENT_BODY, COMPONENT_ANIMATOR,
-      BR_COMPONENT_RENDERABLE};
+      COMPONENT_FACING, BR_COMPONENT_VELOCITY, BR_COMPONENT_COLLIDER,
+      COMPONENT_ANIMATOR, BR_COMPONENT_RENDERABLE};
 
-  SYSTEM_MOVEMENT =
-      br_system_register(registry, COMPONENT_VELOCITY, movement_required, 2);
   SYSTEM_INPUT = br_system_register(registry, COMPONENT_INPUT_CONTROLLED,
                                     input_required, 1);
   SYSTEM_PLAYER_ACTIONS = br_system_register(
       registry, COMPONENT_INPUT_CONTROLLED, player_actions_required, 4);
   SYSTEM_GRAVITY =
-      br_system_register(registry, COMPONENT_BODY, gravity_required, 2);
-  SYSTEM_COLLISION_DETECTION = br_system_register(
-      registry, COMPONENT_COLLIDER, collision_detection_required, 2);
+      br_system_register(registry, COMPONENT_GRAVITY, gravity_required, 2);
   SYSTEM_CAMERA = br_system_register(registry, COMPONENT_INPUT_CONTROLLED,
                                      camera_required, 3);
   SYSTEM_ANIMATION =
@@ -46,11 +37,9 @@ bool systems_register(BrRegistry *registry) {
   SYSTEM_ANIMATION_SELECT = br_system_register(
       registry, COMPONENT_FACING, animation_select_required, 5);
 
-  BrSystemId ids[] = {SYSTEM_MOVEMENT,
-                      SYSTEM_INPUT,
+  BrSystemId ids[] = {SYSTEM_INPUT,
                       SYSTEM_PLAYER_ACTIONS,
                       SYSTEM_GRAVITY,
-                      SYSTEM_COLLISION_DETECTION,
                       SYSTEM_CAMERA,
                       SYSTEM_ANIMATION,
                       SYSTEM_ANIMATION_SELECT};

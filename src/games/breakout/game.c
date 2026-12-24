@@ -173,7 +173,6 @@ bool game_init(GameState *game) {
     goto error;
   }
 
-  game->is_paused = false;
   game->enemies_alive = 0;
 
   scenes_register(game);
@@ -241,11 +240,11 @@ void game_handle_event(GameState *game, BrEvent event) {
   system_input(game, event);
 }
 
+// The engine has just moved everything. This reacts to that first, and then
+// decides how things move next.
 void game_update(GameState *game, double delta_time) {
   scene_update(game, delta_time);
   screen_shake_update(&game->screen_shake, game->app->registry, delta_time);
-  if (game->is_paused)
-    return;
   if (game->game_over) {
     // The level has ended, so there is no scene to fall back on.
     if (!br_scene_manager_load(game->app->scene_manager, SCENE_GAME_OVER)) {
@@ -254,10 +253,14 @@ void game_update(GameState *game, double delta_time) {
     }
     return;
   }
-  system_player_movement(game->app->registry);
-  system_movement(game->app->registry, delta_time);
-  system_collision_detection(game->app->registry);
+
+  // Before the pause, which can start in the same frame as a hit. The engine
+  // only tells about it once.
   system_collision_handling(game);
+  if (game->app->paused)
+    return;
+
   system_animation(game->app->registry, delta_time);
   system_trail(game->app->registry);
+  system_player_movement(game->app->registry);
 }

@@ -9,14 +9,14 @@ void system_player_actions(BrRegistry *registry) {
   while (br_query_next(query)) {
     InputControlled *ic =
         br_query_get_component(query, COMPONENT_INPUT_CONTROLLED);
-    Velocity *v = br_query_get_component(query, COMPONENT_VELOCITY);
+    BrVelocity *v = br_query_get_component(query, BR_COMPONENT_VELOCITY);
     Facing *f = br_query_get_component(query, COMPONENT_FACING);
-    Body *b = br_query_get_component(query, COMPONENT_BODY);
+    BrCollider *c = br_query_get_component(query, BR_COMPONENT_COLLIDER);
 
     assert(ic);
     assert(v);
     assert(f);
-    assert(b);
+    assert(c);
 
     int horizontal = 0;
 
@@ -36,7 +36,8 @@ void system_player_actions(BrRegistry *registry) {
                    f->left);
     }
 
-    if (ic->jump_pressed && b->grounded) {
+    bool grounded = c->touching & BR_SIDE_BOTTOM;
+    if (ic->jump_pressed && grounded) {
       v->vy = -var_jump_power.value;
       // One jump per press, so holding the key doesn't keep jumping.
       ic->jump_pressed = false;

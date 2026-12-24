@@ -7,16 +7,13 @@ void system_gravity(BrRegistry *registry, double delta_time) {
 
   BrQuery *query = br_query_begin(registry, SYSTEM_GRAVITY);
   while (br_query_next(query)) {
-    Body *b = br_query_get_component(query, COMPONENT_BODY);
-    Velocity *v = br_query_get_component(query, COMPONENT_VELOCITY);
+    Gravity *g = br_query_get_component(query, COMPONENT_GRAVITY);
+    BrVelocity *v = br_query_get_component(query, BR_COMPONENT_VELOCITY);
 
-    assert(b);
+    assert(g);
     assert(v);
 
-    // Collision sets it again if the entity is still standing on something.
-    b->grounded = false;
-
-    v->vy += var_gravity.value * delta_time;
+    v->vy += var_gravity.value * g->scale * delta_time;
     if (v->vy > var_max_fall_speed.value)
       v->vy = var_max_fall_speed.value;
   }

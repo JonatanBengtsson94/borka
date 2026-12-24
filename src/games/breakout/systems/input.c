@@ -35,7 +35,7 @@ void system_input(GameState *game, BrEvent e) {
 
     case 57:
       if (pressed) {
-        game->is_paused = !game->is_paused;
+        game->app->paused = !game->app->paused;
       }
       break;
     }

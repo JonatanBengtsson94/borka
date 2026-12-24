@@ -1,3 +1,4 @@
+#include "collision_layer.h"
 #include "components/components.h"
 #include "constants.h"
 #include "entities.h"
@@ -13,7 +14,7 @@ bool paddle_create(GameState *game, BrVec2 position) {
     return false;
 
   BrPosition paddle_pos = {position.x, position.y};
-  Velocity paddle_vel = {0, 0};
+  BrVelocity paddle_vel = {0, 0};
   // A region, as the recoil animation sets the sprite through its frames.
   BrRenderable paddle_sprite = {
       .type = BR_RENDERABLE_TEXTURE_REGION,
@@ -29,17 +30,16 @@ bool paddle_create(GameState *game, BrVec2 position) {
                             .finished = true};
   InputControlled paddle_input_control = {false, false};
   MovementConfig paddle_movement_conf = {PADDLE_SPEED};
-  Collider paddle_col = {.size = {texture->size.x, 1},
-                         .layer = LAYER_PADDLE,
-                         .mask = LAYER_WALL | LAYER_BALL};
+  BrCollider paddle_col = {.size = {texture->size.x, 1},
+                           .layer = LAYER_PADDLE};
   br_component_add(registry, paddle, BR_COMPONENT_POSITION, &paddle_pos);
-  br_component_add(registry, paddle, COMPONENT_VELOCITY, &paddle_vel);
+  br_component_add(registry, paddle, BR_COMPONENT_VELOCITY, &paddle_vel);
   br_component_add(registry, paddle, BR_COMPONENT_RENDERABLE, &paddle_sprite);
   br_component_add(registry, paddle, COMPONENT_INPUT_CONTROLLED,
                    &paddle_input_control);
   br_component_add(registry, paddle, COMPONENT_MOVEMENT_CONFIG,
                    &paddle_movement_conf);
-  br_component_add(registry, paddle, COMPONENT_COLLIDER, &paddle_col);
+  br_component_add(registry, paddle, BR_COMPONENT_COLLIDER, &paddle_col);
   br_component_add(registry, paddle, COMPONENT_ANIMATOR, &paddle_recoil);
   return true;
 }

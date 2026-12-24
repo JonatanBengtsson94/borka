@@ -12,6 +12,7 @@
 - Tile maps with animated tiles, that pick each piece from its neighbours.
 - Layered 2D rendering with per-layer offsets.
 - Built-in components for position, rendering and a camera that can follow something.
+- Movement and collisions, between entities and with tile maps.
 - Entity-Component-System (ECS) architecture.
 - Bitmap font rendering with per-font character sets.
 - Asynchronous audio playback with mixing and looping.
@@ -251,9 +252,10 @@ case BR_EVENT_SCENE_LOADED:
   break;
 ```
 
-The engine creates and draws the tiles. The game gets them as a map with
-`br_scene_manager_get_tilemap`, for collisions for example. Which piece of the
-texture a tile uses depends on its neighbours, with these layouts:
+The engine creates and draws the tiles, and collides entities with those that
+have a `layer`. The game gets them as a map with `br_scene_manager_get_tilemap`.
+Which piece of the texture a tile uses depends on its neighbours, with these
+layouts:
 
 | Sheet | Layout |
 |---|---|
@@ -272,6 +274,8 @@ registers its own:
 | Component | Type | Description |
 |---|---|---|
 | `BrPosition` | `BR_COMPONENT_POSITION` | Where an entity is in the world |
+| `BrVelocity` | `BR_COMPONENT_VELOCITY` | How fast it moves |
+| `BrCollider` | `BR_COMPONENT_COLLIDER` | The space it takes up, and what it collides with |
 | `BrRenderable` | `BR_COMPONENT_RENDERABLE` | How it looks: a texture, a part of one, a rectangle or text |
 | `BrCamera` | `BR_COMPONENT_CAMERA` | Shows the part of the world at its `BrPosition` |
 
@@ -287,6 +291,31 @@ and call `br_camera_center_on` every frame to follow something. See
 The `br_renderer_draw_*` functions can be called during the game's update to draw
 something else in the same frame.
 
+### Movement and Collisions
+
+The engine moves every entity with a `BrVelocity` before the game's update. The
+layers of a `BrCollider` decide what happens when it runs into something, which
+can be another entity or a tile:
+
+- `solid_mask` has the layers it can't move into. It is pushed out and stopped,
+  and `touching` tells which sides were pushed on, such as `BR_SIDE_BOTTOM` when
+  standing on the ground.
+- `mask` has the layers the game wants to know about. Each of them it overlaps
+  is a hit that the game can react to:
+
+```c
+int count;
+const BrHit *hits = br_physics_get_hits(app->physics, &count);
+for (int i = 0; i < count; i++) {
+  if (hits[i].layer == LAYER_COIN)
+    coin_collect(game, hits[i].other);
+}
+```
+
+The engine has no gravity, so a game that needs it adds to the `BrVelocity` in
+its update. Set `paused` in the `BrApp` to stop everything from moving. See
+`include/borka_physics.h`.
+
 ### Adding a new game
 
 1. Create `src/games/mygame` and add your source files there
@@ -295,8 +324,9 @@ something else in the same frame.
 GAME_OUT = mygame
 GAME_SRC = $(shell find src/games/mygame -name '*.c')
 ```
-3. Create a `BrApp` and run the main loop. The engine draws each frame, limits
-   the frame rate, reads the console and handles closing and resizing the window:
+3. Create a `BrApp` and run the main loop. The engine draws each frame, moves
+   entities, limits the frame rate, reads the console and handles closing and
+   resizing the window:
 ```c
 while (br_app_update(app)) {
   BrEvent event;

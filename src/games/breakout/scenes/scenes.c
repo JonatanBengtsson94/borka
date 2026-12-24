@@ -133,7 +133,7 @@ static void reset_game(GameState *game, const char *scene_name) {
     game->won = false;
   }
   game->game_over = false;
-  game->is_paused = false;
+  game->app->paused = false;
   game->enemies_alive = 0;
   game->screen_shake = (ScreenShake){0};
   // The music plays on until the scene's own replaces it.

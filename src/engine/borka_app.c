@@ -7,6 +7,7 @@
 #include "console/br_console.h"
 #include "ecs/br_registry.h"
 #include "log/br_logger.h"
+#include "physics/br_physics.h"
 #include "render/br_renderer.h"
 #include "scene/br_scene_manager.h"
 #include "system/br_system.h"
@@ -32,6 +33,7 @@ static void app_cleanup(BrApp *app) {
   if (app->registry) {
     br_registry_destroy(app->registry);
   }
+  br_physics_destroy(app->physics);
   br_scene_manager_destroy(app->scene_manager);
   br_console_destroy(app->console);
   br_audio_shutdown();
@@ -104,6 +106,12 @@ BrApp *br_app_create(const char *title, int width, int height) {
     goto error;
   }
 
+  app->physics = br_physics_create();
+  if (!app->physics) {
+    BR_LOG_ERROR("Failed to create physics");
+    goto error;
+  }
+
   app->window = br_window_create(title, width, height);
   if (!app->window) {
     BR_LOG_ERROR("Failed to create window");
@@ -164,6 +172,14 @@ bool br_app_update(BrApp *app) {
   app->frame_start = now;
 
   br_console_poll_terminal(app->console);
+
+  if (app->paused)
+    br_physics_clear_hits(app->physics);
+  else
+    br_physics_update(app->physics, app->registry,
+                      br_scene_manager_get_tilemap(app->scene_manager),
+                      app->delta_time);
+
   if (app->should_shutdown)
     BR_LOG_DEBUG("App is shutting down");
   return !app->should_shutdown;
@@ -212,6 +228,7 @@ bool br_app_poll_event(BrApp *app, BrEvent *out_event) {
   const BrScene *scene = br_scene_manager_poll(app->scene_manager);
   if (!scene)
     return false;
+  br_physics_clear_hits(app->physics); // Their entities are gone.
   *out_event = (BrEvent){.type = BR_EVENT_SCENE_LOADED, .data.scene = scene};
   return true;
 }

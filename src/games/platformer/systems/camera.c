@@ -11,7 +11,7 @@ void system_camera(BrRegistry *registry) {
   BrQuery *query = br_query_begin(registry, SYSTEM_CAMERA);
   while (br_query_next(query)) {
     BrPosition *p = br_query_get_component(query, BR_COMPONENT_POSITION);
-    Collider *c = br_query_get_component(query, COMPONENT_COLLIDER);
+    BrCollider *c = br_query_get_component(query, BR_COMPONENT_COLLIDER);
 
     assert(p);
     assert(c);

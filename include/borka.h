@@ -11,6 +11,7 @@
 #include "borka_font.h"
 #include "borka_log.h"
 #include "borka_math.h"
+#include "borka_physics.h"
 #include "borka_render.h"
 #include "borka_scene.h"
 #include "borka_texture.h"

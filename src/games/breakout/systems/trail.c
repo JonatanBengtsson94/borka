@@ -30,7 +30,7 @@ void system_trail(BrRegistry *registry) {
   while (br_query_next(query)) {
     Trail *trail = (Trail *)br_query_get_component(query, COMPONENT_TRAIL);
     BrPosition *pos = br_query_get_component(query, BR_COMPONENT_POSITION);
-    Velocity *vel = br_query_get_component(query, COMPONENT_VELOCITY);
+    BrVelocity *vel = br_query_get_component(query, BR_COMPONENT_VELOCITY);
     assert(trail);
     assert(pos);
     assert(vel);

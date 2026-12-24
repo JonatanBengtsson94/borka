@@ -1,3 +1,4 @@
+#include "collision_layer.h"
 #include "components/components.h"
 #include "constants.h"
 #include "entities.h"
@@ -14,7 +15,7 @@ bool ball_create(GameState *game, BrVec2 position) {
     return false;
 
   BrPosition ball_pos = {position.x, position.y};
-  Velocity ball_vel = {0, BALL_SPEED};
+  BrVelocity ball_vel = {0, BALL_SPEED};
 
   // Every point starts at the ball's center, so the segments sit hidden
   // behind the ball until it has moved.
@@ -53,14 +54,14 @@ bool ball_create(GameState *game, BrVec2 position) {
                           .frame_time = BALL_SQUASH_FRAME_TIME,
                           .on_end = ANIMATION_END_HOLD,
                           .finished = true};
-  Collider ball_col = {.size = {texture->size.x, texture->size.y},
-                       .layer = LAYER_BALL,
-                       .mask = LAYER_WALL | LAYER_PADDLE | LAYER_BRICK |
-                               LAYER_FLOOR};
+  BrCollider ball_col = {.size = {texture->size.x, texture->size.y},
+                         .layer = LAYER_BALL,
+                         .mask = LAYER_WALL | LAYER_PADDLE | LAYER_BRICK |
+                                 LAYER_FLOOR};
   br_component_add(registry, ball, BR_COMPONENT_POSITION, &ball_pos);
-  br_component_add(registry, ball, COMPONENT_VELOCITY, &ball_vel);
+  br_component_add(registry, ball, BR_COMPONENT_VELOCITY, &ball_vel);
   br_component_add(registry, ball, BR_COMPONENT_RENDERABLE, &ball_sprite);
-  br_component_add(registry, ball, COMPONENT_COLLIDER, &ball_col);
+  br_component_add(registry, ball, BR_COMPONENT_COLLIDER, &ball_col);
   br_component_add(registry, ball, COMPONENT_TRAIL, &ball_trail);
   br_component_add(registry, ball, COMPONENT_ANIMATOR, &ball_squash);
   return true;

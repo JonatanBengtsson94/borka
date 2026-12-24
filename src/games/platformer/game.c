@@ -81,16 +81,18 @@ void game_handle_event(Game *game, BrEvent event) {
   system_input(game->app->registry, event);
 }
 
+// The engine has just moved everything. This reacts to that first, and then
+// decides how things move next.
 void game_update(Game *game, double delta_time) {
   BrTilemap *map = br_scene_manager_get_tilemap(game->app->scene_manager);
 
-  system_player_actions(game->app->registry);
-  system_gravity(game->app->registry, delta_time);
-  system_movement(game->app->registry, delta_time);
-  system_collision_detection(game->app->registry, map);
+  system_player_hits(game->app->physics);
   system_camera(game->app->registry);
   system_animation_select(game->app->registry);
   system_animation(game->app->registry, delta_time);
   if (map)
     br_tilemap_update(map, delta_time);
+
+  system_player_actions(game->app->registry);
+  system_gravity(game->app->registry, delta_time);
 }

@@ -1,4 +1,5 @@
 #include "borka.h"
+#include "collision_layer.h"
 #include "components/components.h"
 #include "entities.h"
 #include "render_layer.h"
@@ -29,12 +30,11 @@ bool brick_create(GameState *game, BrickType type, BrVec2 position) {
   BrRenderable brick_sprite = {.type = BR_RENDERABLE_TEXTURE_REGION,
                                .layer = RENDER_LAYER_WORLD,
                                .region.region = region};
-  Collider brick_collider = {
-      .size = region.size, .layer = LAYER_BRICK, .mask = LAYER_BALL};
+  BrCollider brick_collider = {.size = region.size, .layer = LAYER_BRICK};
   Brick brick_data = {.type = type};
   br_component_add(registry, brick, BR_COMPONENT_POSITION, &pos);
   br_component_add(registry, brick, BR_COMPONENT_RENDERABLE, &brick_sprite);
-  br_component_add(registry, brick, COMPONENT_COLLIDER, &brick_collider);
+  br_component_add(registry, brick, BR_COMPONENT_COLLIDER, &brick_collider);
   br_component_add(registry, brick, COMPONENT_BRICK, &brick_data);
   game->enemies_alive++;
   return true;

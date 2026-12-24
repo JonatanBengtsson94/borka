@@ -1,4 +1,5 @@
 #include "assets.h"
+#include "collision_layer.h"
 #include "components/components.h"
 
 void assets_destroy(Assets *assets) {

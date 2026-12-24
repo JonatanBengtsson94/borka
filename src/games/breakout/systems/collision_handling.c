@@ -1,3 +1,4 @@
+#include "collision_layer.h"
 #include "components/components.h"
 #include "constants.h"
 #include "render_layer.h"
@@ -43,11 +44,11 @@ static void recoil_paddle(BrRegistry *registry, BrEntity paddle) {
 }
 
 static void paddle_hit(BrRegistry *registry, BrEntity ball, BrEntity paddle,
-                       Collider *ball_col, Collider *paddle_col) {
+                       BrCollider *ball_col, BrCollider *paddle_col) {
   BrPosition *ball_p = br_component_get(registry, BR_COMPONENT_POSITION, ball);
   BrPosition *paddle_p =
       br_component_get(registry, BR_COMPONENT_POSITION, paddle);
-  Velocity *ball_v = br_component_get(registry, COMPONENT_VELOCITY, ball);
+  BrVelocity *ball_v = br_component_get(registry, BR_COMPONENT_VELOCITY, ball);
 
   assert(ball_p);
   assert(paddle_p);
@@ -133,8 +134,8 @@ static void floor_hit(GameState *game) {
 }
 
 static Bounce bounce_ball(BrRegistry *registry, BrEntity ball, BrEntity hit,
-                          Collider *ball_col, Collider *hit_col) {
-  Velocity *ball_v = br_component_get(registry, COMPONENT_VELOCITY, ball);
+                          BrCollider *ball_col, BrCollider *hit_col) {
+  BrVelocity *ball_v = br_component_get(registry, BR_COMPONENT_VELOCITY, ball);
   BrPosition *ball_p = br_component_get(registry, BR_COMPONENT_POSITION, ball);
   BrPosition *hit_p = br_component_get(registry, BR_COMPONENT_POSITION, hit);
 
@@ -190,47 +191,47 @@ static Bounce bounce_ball(BrRegistry *registry, BrEntity ball, BrEntity hit,
   return BOUNCE_NONE;
 }
 
+// Only the ball has a mask, so it is the entity of every hit.
 void system_collision_handling(GameState *game) {
+  assert(game);
   BrRegistry *registry = game->app->registry;
-  BrQuery *query = br_query_begin(registry, SYSTEM_COLLISION_HANDLING);
-  while (br_query_next(query)) {
-    Collision *collision =
-        (Collision *)br_query_get_component(query, COMPONENT_COLLISION);
-    BrEntity entity_a = query->current_entity;
 
-    assert(collision);
+  int count;
+  const BrHit *hits = br_physics_get_hits(game->app->physics, &count);
+  for (int i = 0; i < count; i++) {
+    BrEntity ball = hits[i].entity;
+    BrEntity other = hits[i].other;
+    // Destroying a brick moves another entity's collider into its place, so
+    // these are looked up for every hit, and not used after handling one.
+    BrCollider *ball_col =
+        br_component_get(registry, BR_COMPONENT_COLLIDER, ball);
+    BrCollider *other_col =
+        br_component_get(registry, BR_COMPONENT_COLLIDER, other);
 
-    for (uint8_t i = 0; i < collision->count; i++) {
-      BrEntity entity_b = collision->colliding_entities[i];
-      // Destroying a brick moves another entity's collider into its place, so
-      // these are looked up for every hit, and not used after handling one.
-      Collider *col_a =
-          br_component_get(registry, COMPONENT_COLLIDER, entity_a);
-      Collider *col_b =
-          br_component_get(registry, COMPONENT_COLLIDER, entity_b);
-
-      if (col_a->layer == LAYER_PADDLE && col_b->layer == LAYER_BALL) {
-        BR_LOG_TRACE("Paddle hit ball");
-        paddle_hit(registry, entity_b, entity_a, col_b, col_a);
-        squash_ball(game, entity_b, BOUNCE_VERTICAL);
-        recoil_paddle(registry, entity_a);
-        br_sound_play_at_volume(game->sfx.paddle_hit, SFX_VOLUME);
-      } else if (col_a->layer == LAYER_BALL && col_b->layer == LAYER_WALL) {
-        BR_LOG_TRACE("Ball hit wall");
-        squash_ball(game, entity_a,
-                    bounce_ball(registry, entity_a, entity_b, col_a, col_b));
-        br_sound_play_at_volume(game->sfx.wall_hit, SFX_VOLUME);
-      } else if (col_a->layer == LAYER_BALL && col_b->layer == LAYER_BRICK) {
-        BR_LOG_TRACE("Ball hit brick");
-        squash_ball(game, entity_a,
-                    bounce_ball(registry, entity_a, entity_b, col_a, col_b));
-        brick_hit(game, entity_b);
-        br_sound_play_at_volume(game->sfx.brick_hit, SFX_VOLUME);
-      } else if (col_a->layer == LAYER_BALL && col_b->layer == LAYER_FLOOR) {
-        floor_hit(game);
-      }
+    switch (hits[i].layer) {
+    case LAYER_PADDLE:
+      BR_LOG_TRACE("Ball hit paddle");
+      paddle_hit(registry, ball, other, ball_col, other_col);
+      squash_ball(game, ball, BOUNCE_VERTICAL);
+      recoil_paddle(registry, other);
+      br_sound_play_at_volume(game->sfx.paddle_hit, SFX_VOLUME);
+      break;
+    case LAYER_WALL:
+      BR_LOG_TRACE("Ball hit wall");
+      squash_ball(game, ball,
+                  bounce_ball(registry, ball, other, ball_col, other_col));
+      br_sound_play_at_volume(game->sfx.wall_hit, SFX_VOLUME);
+      break;
+    case LAYER_BRICK:
+      BR_LOG_TRACE("Ball hit brick");
+      squash_ball(game, ball,
+                  bounce_ball(registry, ball, other, ball_col, other_col));
+      brick_hit(game, other);
+      br_sound_play_at_volume(game->sfx.brick_hit, SFX_VOLUME);
+      break;
+    case LAYER_FLOOR:
+      floor_hit(game);
+      break;
     }
-
-    br_component_remove(registry, entity_a, COMPONENT_COLLISION);
   }
 }

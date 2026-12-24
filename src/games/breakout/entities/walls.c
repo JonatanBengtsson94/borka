@@ -1,16 +1,17 @@
+#include "collision_layer.h"
 #include "components/components.h"
 #include "constants.h"
 #include "entities.h"
 
 static bool create_wall(BrRegistry *registry, BrPosition pos, BrVec2 size,
-                        Layer layer) {
+                        CollisionLayer layer) {
   BrEntity wall = br_entity_create(registry);
   if (wall == BR_INVALID_ENTITY)
     return false;
 
-  Collider col = {.size = size, .layer = layer, .mask = LAYER_BALL};
+  BrCollider col = {.size = size, .layer = layer};
   br_component_add(registry, wall, BR_COMPONENT_POSITION, &pos);
-  br_component_add(registry, wall, COMPONENT_COLLIDER, &col);
+  br_component_add(registry, wall, BR_COMPONENT_COLLIDER, &col);
   return true;
 }
 

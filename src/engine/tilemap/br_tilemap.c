@@ -108,6 +108,11 @@ BrVec2 br_tilemap_get_size(const BrTilemap *map) {
   return map->size;
 }
 
+int br_tilemap_get_tile_size(const BrTilemap *map) {
+  assert(map);
+  return map->tile_size;
+}
+
 const BrTileType *br_tilemap_get_type(const BrTilemap *map, int x, int y) {
   assert(map);
   if (!is_inside(map, x, y))

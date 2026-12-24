@@ -1,24 +1,19 @@
 #include "components.h"
 
-BrComponentTypeId COMPONENT_VELOCITY = BR_INVALID_COMPONENT_TYPE;
 BrComponentTypeId COMPONENT_INPUT_CONTROLLED = BR_INVALID_COMPONENT_TYPE;
-BrComponentTypeId COMPONENT_BODY = BR_INVALID_COMPONENT_TYPE;
-BrComponentTypeId COMPONENT_COLLIDER = BR_INVALID_COMPONENT_TYPE;
 BrComponentTypeId COMPONENT_ANIMATOR = BR_INVALID_COMPONENT_TYPE;
 BrComponentTypeId COMPONENT_FACING = BR_INVALID_COMPONENT_TYPE;
+BrComponentTypeId COMPONENT_GRAVITY = BR_INVALID_COMPONENT_TYPE;
 
 bool components_register(BrRegistry *registry) {
-  COMPONENT_VELOCITY = br_component_register(registry, sizeof(Velocity));
   COMPONENT_INPUT_CONTROLLED =
       br_component_register(registry, sizeof(InputControlled));
-  COMPONENT_BODY = br_component_register(registry, sizeof(Body));
-  COMPONENT_COLLIDER = br_component_register(registry, sizeof(Collider));
   COMPONENT_ANIMATOR = br_component_register(registry, sizeof(Animator));
   COMPONENT_FACING = br_component_register(registry, sizeof(Facing));
+  COMPONENT_GRAVITY = br_component_register(registry, sizeof(Gravity));
 
-  BrComponentTypeId ids[] = {COMPONENT_VELOCITY, COMPONENT_INPUT_CONTROLLED,
-                             COMPONENT_BODY,     COMPONENT_COLLIDER,
-                             COMPONENT_ANIMATOR, COMPONENT_FACING};
+  BrComponentTypeId ids[] = {COMPONENT_INPUT_CONTROLLED, COMPONENT_ANIMATOR,
+                             COMPONENT_FACING, COMPONENT_GRAVITY};
 
   size_t length = sizeof(ids) / sizeof(BrComponentTypeId);
   for (size_t i = 0; i < length; i++) {

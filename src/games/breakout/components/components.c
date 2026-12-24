@@ -1,31 +1,22 @@
 #include "components.h"
 
-BrComponentTypeId COMPONENT_VELOCITY = BR_INVALID_COMPONENT_TYPE;
 BrComponentTypeId COMPONENT_MOVEMENT_CONFIG = BR_INVALID_COMPONENT_TYPE;
 BrComponentTypeId COMPONENT_INPUT_CONTROLLED = BR_INVALID_COMPONENT_TYPE;
-BrComponentTypeId COMPONENT_COLLIDER = BR_INVALID_COMPONENT_TYPE;
-BrComponentTypeId COMPONENT_COLLISION = BR_INVALID_COMPONENT_TYPE;
 BrComponentTypeId COMPONENT_ANIMATOR = BR_INVALID_COMPONENT_TYPE;
 BrComponentTypeId COMPONENT_BRICK = BR_INVALID_COMPONENT_TYPE;
 BrComponentTypeId COMPONENT_TRAIL = BR_INVALID_COMPONENT_TYPE;
 
 bool components_register(BrRegistry *registry) {
-  COMPONENT_VELOCITY = br_component_register(registry, sizeof(Velocity));
   COMPONENT_MOVEMENT_CONFIG =
       br_component_register(registry, sizeof(MovementConfig));
   COMPONENT_INPUT_CONTROLLED =
       br_component_register(registry, sizeof(InputControlled));
-  COMPONENT_COLLIDER = br_component_register(registry, sizeof(Collider));
-  COMPONENT_COLLISION = br_component_register(registry, sizeof(Collision));
   COMPONENT_ANIMATOR = br_component_register(registry, sizeof(Animator));
   COMPONENT_BRICK = br_component_register(registry, sizeof(Brick));
   COMPONENT_TRAIL = br_component_register(registry, sizeof(Trail));
 
-  BrComponentTypeId ids[] = {COMPONENT_VELOCITY,
-                             COMPONENT_MOVEMENT_CONFIG,
+  BrComponentTypeId ids[] = {COMPONENT_MOVEMENT_CONFIG,
                              COMPONENT_INPUT_CONTROLLED,
-                             COMPONENT_COLLIDER,
-                             COMPONENT_COLLISION,
                              COMPONENT_ANIMATOR,
                              COMPONENT_BRICK,
                              COMPONENT_TRAIL};

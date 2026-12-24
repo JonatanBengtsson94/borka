@@ -22,6 +22,9 @@ BrTilemap *br_tilemap_create(const char *symbols, BrVec2 size,
 // Accepts NULL and does nothing.
 void br_tilemap_destroy(BrTilemap *map);
 
+// In pixels.
+int br_tilemap_get_tile_size(const BrTilemap *map);
+
 // The position is where on the screen the upper-left corner of the map is.
 void br_tilemap_draw(const BrTilemap *map, BrRenderer *renderer, int layer,
                      BrVec2 position);
