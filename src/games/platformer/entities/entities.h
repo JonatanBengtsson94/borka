@@ -9,6 +9,8 @@
 
 // Drawn behind everything else. The texture is borrowed.
 bool background_create(Game *game, BrTexture *texture, BrVec2 position);
+// Several layers that move at different speeds when the camera does.
+bool cave_background_create(Game *game, BrVec2 position);
 bool menu_splash_create(Game *game, BrVec2 position);
 bool menu_prompt_create(Game *game, BrVec2 position);
 bool player_create(Game *game, BrVec2 position);

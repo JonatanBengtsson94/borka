@@ -44,8 +44,8 @@ void br_renderer_clear(BrRenderer *renderer, int color);
  * The offset is added to the position of each draw on the layer when the
  * frame is presented, so it applies to the whole layer however the draws
  * were ordered. It stays in effect across frames until it is changed; set it
- * to {0, 0} to stop offsetting the layer. Useful for parallax, for example.
- * It is added on top of what the camera does.
+ * to {0, 0} to stop offsetting the layer. It is added on top of what the camera
+ * does. For parallax, set the depth of a BrRenderable instead.
  *
  * @param renderer Renderer to offset a layer of. Must not be NULL.
  * @param layer Layer to offset.

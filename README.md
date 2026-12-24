@@ -285,7 +285,8 @@ registers its own:
 
 The engine draws every entity with a `BrRenderable` and a `BrPosition`, and the
 tiles of the scene, as seen by the camera. Set `screen_space` for what should
-stay put on the screen, such as a user interface.
+stay put on the screen, such as a user interface. Give a background a `depth` to
+make it move less than the world, which makes it look further away (parallax).
 
 The camera is an entity like any other, so it is gone after a scene switch.
 Without one, the world is shown from (0, 0). Create it with `br_camera_create`,

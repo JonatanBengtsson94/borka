@@ -9,7 +9,8 @@ BrRenderer *br_renderer_create(BrWindow *window);
 void br_renderer_destroy(BrRenderer *renderer);
 
 // Draws every entity that has a BrRenderable and a BrPosition. The world offset
-// is what the camera moves them by, except for those in screen space.
+// is what the camera moves them by, except for those in screen space or with a
+// depth.
 void br_renderer_draw_entities(BrRenderer *renderer, BrRegistry *registry,
                                BrVec2 world_offset);
 

@@ -8,7 +8,7 @@ typedef struct {
   BrTexture *player_texture;
   BrTexture *ground_texture;
   BrTexture *lava_texture;
-  BrTexture *cave_background_texture;
+  BrTexture *cave_textures[CAVE_LAYER_COUNT]; // From back to front.
   BrTexture *menu_background_texture;
   BrTexture *menu_splash_texture;
 } Textures;

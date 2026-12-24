@@ -9,6 +9,8 @@
 #define TILE_TYPE_COUNT 2
 #define LAVA_FRAME_TIME 0.15f
 
+#define CAVE_LAYER_COUNT 4
+
 // Player size
 #define PLAYER_WIDTH 16
 #define PLAYER_HEIGHT 32

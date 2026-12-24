@@ -54,8 +54,10 @@ void br_renderer_draw_entities(BrRenderer *renderer, BrRegistry *registry,
     const BrPosition *p = br_query_get_component(query, BR_COMPONENT_POSITION);
 
     BrVec2 position = br_vec2_add((BrVec2){(int)p->x, (int)p->y}, r->offset);
-    if (!r->screen_space)
-      position = br_vec2_add(position, world_offset);
+    if (!r->screen_space) {
+      position.x += (int)(world_offset.x * (1 - r->depth));
+      position.y += (int)(world_offset.y * (1 - r->depth));
+    }
 
     draw(renderer, r, position);
   }

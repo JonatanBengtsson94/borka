@@ -46,7 +46,7 @@ static bool create_entity(Game *game, EntityType type, BrVec2 position) {
   case ENTITY_PLAYER:
     return player_create(game, position);
   case ENTITY_CAVE_BACKGROUND:
-    return background_create(game, textures->cave_background_texture, position);
+    return cave_background_create(game, position);
   case ENTITY_MENU_BACKGROUND:
     return background_create(game, textures->menu_background_texture, position);
   case ENTITY_MENU_SPLASH:

@@ -106,6 +106,11 @@ typedef struct {
   bool screen_space; /**< Whether the position is on the screen instead of in
                         the world, so that the camera doesn't move it. For
                         example for a user interface. */
+  float depth; /**< How far behind the world it is, for backgrounds. 0 moves
+                  with the world, 0.5 moves half as much, and 1 is so far away
+                  that it stands still. Less than 0 is in front of the world,
+                  and moves more. Its position is where it is while the camera
+                  is at (0, 0). Not used in screen space. */
 
   union {
     /** Data for BR_RENDERABLE_TEXTURE. */

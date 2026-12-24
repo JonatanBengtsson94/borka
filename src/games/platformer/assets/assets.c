@@ -2,6 +2,13 @@
 #include "collision_layer.h"
 #include "components/components.h"
 
+static const char *const CAVE_TEXTURE_PATHS[CAVE_LAYER_COUNT] = {
+    "assets/textures/cave_glow.png",
+    "assets/textures/cave_far_pillars.png",
+    "assets/textures/cave_near_pillars.png",
+    "assets/textures/cave_rock.png",
+};
+
 void assets_destroy(Assets *assets) {
   assert(assets);
   BR_LOG_DEBUG("Destroying assets");
@@ -17,9 +24,9 @@ void assets_destroy(Assets *assets) {
     br_texture_destroy(assets->textures.lava_texture);
     assets->textures.lava_texture = NULL;
   }
-  if (assets->textures.cave_background_texture) {
-    br_texture_destroy(assets->textures.cave_background_texture);
-    assets->textures.cave_background_texture = NULL;
+  for (int i = 0; i < CAVE_LAYER_COUNT; i++) {
+    br_texture_destroy(assets->textures.cave_textures[i]);
+    assets->textures.cave_textures[i] = NULL;
   }
   if (assets->textures.menu_background_texture) {
     br_texture_destroy(assets->textures.menu_background_texture);
@@ -105,13 +112,15 @@ bool assets_load(Assets *assets) {
                                        .frame_time = LAVA_FRAME_TIME,
                                        .collision_layer = LAYER_DEATHZONE};
 
-  assets->textures.cave_background_texture =
-      br_texture_create("assets/textures/cave_background.png");
-  if (!assets->textures.cave_background_texture) {
-    BR_LOG_ERROR("Failed to load cave background texture");
-    goto error;
+  for (int i = 0; i < CAVE_LAYER_COUNT; i++) {
+    assets->textures.cave_textures[i] =
+        br_texture_create(CAVE_TEXTURE_PATHS[i]);
+    if (!assets->textures.cave_textures[i]) {
+      BR_LOG_ERROR("Failed to load cave texture %d", i);
+      goto error;
+    }
   }
-  BR_LOG_TRACE("Loaded cave background texture");
+  BR_LOG_TRACE("Loaded cave textures");
 
   assets->textures.menu_background_texture =
       br_texture_create("assets/textures/menu_background.png");
