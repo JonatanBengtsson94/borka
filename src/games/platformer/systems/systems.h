@@ -7,7 +7,7 @@
 void system_input(BrRegistry *registry, BrEvent event);
 // What happens to the player from what they hit this frame.
 void system_player_hits(const BrPhysics *physics);
-void system_player_actions(BrRegistry *registry);
+void system_player_actions(BrRegistry *registry, const Powerups *powerups);
 void system_gravity(BrRegistry *registry, double delta_time);
 // Keeps the player in the middle of the screen. Does nothing in scenes without
 // a camera.

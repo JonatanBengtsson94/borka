@@ -3,10 +3,12 @@
 
 #include "assets/assets.h"
 #include "borka.h"
+#include "powerups.h"
 
 typedef struct {
   BrApp *app; // Borrowed, main owns it.
   Assets assets;
+  Powerups powerups;
 } Game;
 
 void game_update(Game *game, double delta_time);

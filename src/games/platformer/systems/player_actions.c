@@ -2,8 +2,9 @@
 #include "systems.h"
 #include "variables.h"
 
-void system_player_actions(BrRegistry *registry) {
+void system_player_actions(BrRegistry *registry, const Powerups *powerups) {
   assert(registry);
+  assert(powerups);
 
   BrQuery *query = br_query_begin(registry, SYSTEM_PLAYER_ACTIONS);
   while (br_query_next(query)) {
@@ -27,16 +28,22 @@ void system_player_actions(BrRegistry *registry) {
     else
       horizontal = 0;
 
-    v->vx = horizontal * var_base_speed.value;
+    bool grounded = c->touching & BR_SIDE_BOTTOM;
+    if (grounded || powerups->airstrafe) {
+      v->vx = horizontal * var_base_speed.value;
 
-    bool left = horizontal < 0;
-    if (horizontal != 0 && f->left != left) {
-      f->left = left;
-      BR_LOG_TRACE("Entity %u turned, facing left: %d", query->current_entity,
-                   f->left);
+      bool left = horizontal < 0;
+      if (horizontal != 0 && f->left != left) {
+        f->left = left;
+        BR_LOG_TRACE("Entity %u turned, facing left: %d", query->current_entity,
+                     f->left);
+      }
+    } else if (horizontal != 0) {
+      // The speed from when it left the ground is kept until it lands.
+      BR_LOG_TRACE("Entity %u can't steer while airborne",
+                   query->current_entity);
     }
 
-    bool grounded = c->touching & BR_SIDE_BOTTOM;
     if (ic->jump_pressed && grounded) {
       v->vy = -var_jump_power.value;
       // One jump per press, so holding the key doesn't keep jumping.

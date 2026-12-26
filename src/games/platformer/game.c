@@ -31,6 +31,11 @@ bool game_init(Game *game) {
     goto error;
   }
 
+  if (!powerups_register(&game->powerups, game->app->console)) {
+    BR_LOG_ERROR("Failed to register powerup command");
+    goto error;
+  }
+
   if (!assets_load(&game->assets)) {
     BR_LOG_ERROR("Failed to load assets");
     goto error;
@@ -88,6 +93,6 @@ void game_update(Game *game, double delta_time) {
   system_camera(game->app->registry);
   system_animation_select(game->app->registry, &game->assets.animations);
 
-  system_player_actions(game->app->registry);
+  system_player_actions(game->app->registry, &game->powerups);
   system_gravity(game->app->registry, delta_time);
 }
