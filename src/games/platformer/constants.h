@@ -5,6 +5,10 @@
 #define GAME_WIDTH 256
 #define GAME_HEIGHT 240
 
+// Keeps what is below the lava off screen. The y axis points down, so this is
+// the lowest the camera can be.
+#define CAMERA_MAX_Y 0
+
 #define TILE_SIZE 16
 #define TILE_TYPE_COUNT 2
 #define LAVA_FRAME_TIME 0.15f

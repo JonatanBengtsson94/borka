@@ -11,8 +11,8 @@ void system_player_hits(BrRegistry *registry, const BrPhysics *physics,
                         Powerups *powerups);
 void system_player_actions(BrRegistry *registry, const Powerups *powerups);
 void system_gravity(BrRegistry *registry, double delta_time);
-// Keeps the player in the middle of the screen. Does nothing in scenes without
-// a camera.
+// Keeps the player in the middle of the screen, but never goes below
+// CAMERA_MAX_Y. Does nothing in scenes without a camera.
 void system_camera(BrRegistry *registry);
 // Picks what the player's animator plays from how they move.
 void system_animation_select(BrRegistry *registry,
