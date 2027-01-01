@@ -15,6 +15,8 @@
 #define PLAYER_WIDTH 16
 #define PLAYER_HEIGHT 32
 
+#define POWERUP_PICKUP_SIZE 16 // Width and height
+
 // Player animations
 #define PLAYER_FRAME_SIZE 48 // Width and height of a sprite sheet cell
 #define PLAYER_IDLE_FRAMES 6

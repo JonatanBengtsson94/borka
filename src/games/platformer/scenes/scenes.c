@@ -6,6 +6,7 @@
 typedef enum {
   ENTITY_CAMERA,
   ENTITY_PLAYER,
+  ENTITY_POWERUP_AIRSTRAFE,
   ENTITY_CAVE_BACKGROUND,
   ENTITY_MENU_BACKGROUND,
   ENTITY_MENU_SPLASH,
@@ -15,6 +16,7 @@ typedef enum {
 static const char *const ENTITY_NAMES[] = {
     [ENTITY_CAMERA] = "camera",
     [ENTITY_PLAYER] = "player",
+    [ENTITY_POWERUP_AIRSTRAFE] = "powerup_airstrafe",
     [ENTITY_CAVE_BACKGROUND] = "cave_background",
     [ENTITY_MENU_BACKGROUND] = "menu_background",
     [ENTITY_MENU_SPLASH] = "menu_splash",
@@ -45,6 +47,9 @@ static bool create_entity(Game *game, EntityType type, BrVec2 position) {
            BR_INVALID_ENTITY;
   case ENTITY_PLAYER:
     return player_create(game, position);
+  case ENTITY_POWERUP_AIRSTRAFE:
+    return powerup_pickup_create(game, POWERUP_AIRSTRAFE,
+                                 textures->airstrafe_texture, position);
   case ENTITY_CAVE_BACKGROUND:
     return cave_background_create(game, position);
   case ENTITY_MENU_BACKGROUND:

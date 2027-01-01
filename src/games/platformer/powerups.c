@@ -47,3 +47,14 @@ bool powerups_register(Powerups *powerups, BrConsole *console) {
       "or off",
       execute_powerup, powerups);
 }
+
+void powerups_give(Powerups *powerups, PowerupType type) {
+  assert(powerups);
+
+  switch (type) {
+  case POWERUP_AIRSTRAFE:
+    powerups->airstrafe = true;
+    BR_LOG_INFO("Player got airstrafe");
+    break;
+  }
+}

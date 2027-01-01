@@ -89,7 +89,7 @@ void game_handle_event(Game *game, BrEvent event) {
 // The engine has just moved everything. This reacts to that first, and then
 // decides how things move next.
 void game_update(Game *game, double delta_time) {
-  system_player_hits(game->app->physics);
+  system_player_hits(game->app->registry, game->app->physics, &game->powerups);
   system_camera(game->app->registry);
   system_animation_select(game->app->registry, &game->assets.animations);
 

@@ -24,6 +24,10 @@ void assets_destroy(Assets *assets) {
     br_texture_destroy(assets->textures.lava_texture);
     assets->textures.lava_texture = NULL;
   }
+  if (assets->textures.airstrafe_texture) {
+    br_texture_destroy(assets->textures.airstrafe_texture);
+    assets->textures.airstrafe_texture = NULL;
+  }
   for (int i = 0; i < CAVE_LAYER_COUNT; i++) {
     br_texture_destroy(assets->textures.cave_textures[i]);
     assets->textures.cave_textures[i] = NULL;
@@ -111,6 +115,14 @@ bool assets_load(Assets *assets) {
                                        .sheet = BR_TILE_SHEET_SURFACE,
                                        .frame_time = LAVA_FRAME_TIME,
                                        .collision_layer = LAYER_DEATHZONE};
+
+  assets->textures.airstrafe_texture =
+      br_texture_create("assets/textures/placeholder_airstrafe.png");
+  if (!assets->textures.airstrafe_texture) {
+    BR_LOG_ERROR("Failed to load airstrafe texture");
+    goto error;
+  }
+  BR_LOG_TRACE("Loaded airstrafe texture");
 
   for (int i = 0; i < CAVE_LAYER_COUNT; i++) {
     assets->textures.cave_textures[i] =

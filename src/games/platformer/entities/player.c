@@ -29,7 +29,7 @@ bool player_create(Game *game, BrVec2 position) {
   Facing facing = {.left = false};
   BrCollider collider = {.size = {PLAYER_WIDTH, PLAYER_HEIGHT},
                          .layer = LAYER_PLAYER,
-                         .mask = LAYER_DEATHZONE,
+                         .mask = LAYER_DEATHZONE | LAYER_POWERUP,
                          .solid_mask = LAYER_TERRAIN};
 
   if (!br_component_add(registry, player, BR_COMPONENT_POSITION, &pos)) {

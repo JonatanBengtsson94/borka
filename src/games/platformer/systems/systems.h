@@ -5,8 +5,10 @@
 #include "game.h"
 
 void system_input(BrRegistry *registry, BrEvent event);
-// What happens to the player from what they hit this frame.
-void system_player_hits(const BrPhysics *physics);
+// What happens to the player from what they hit this frame. Destroys what they
+// pick up.
+void system_player_hits(BrRegistry *registry, const BrPhysics *physics,
+                        Powerups *powerups);
 void system_player_actions(BrRegistry *registry, const Powerups *powerups);
 void system_gravity(BrRegistry *registry, double delta_time);
 // Keeps the player in the middle of the screen. Does nothing in scenes without

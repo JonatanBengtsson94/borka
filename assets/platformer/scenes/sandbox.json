@@ -22,6 +22,7 @@
     { "type": "cave_background", "x": 0, "y": 0 },
     { "type": "cave_background", "x": 256, "y": 0 },
     { "type": "cave_background", "x": 512, "y": 0 },
-    { "type": "player", "x": 128, "y": 120 }
+    { "type": "player", "x": 128, "y": 120 },
+    { "type": "powerup_airstrafe", "x": 320, "y": 176 }
   ]
 }
